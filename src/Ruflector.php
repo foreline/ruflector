@@ -262,7 +262,7 @@ class Ruflector
      */
     private function preserveCase(string $original, string $modified): string
     {
-        if (mb_strtoupper($original) === $original) {
+        if ( mb_strtoupper($original) === $original ) {
             return mb_strtoupper($modified);
         } elseif (mb_convert_case($original, MB_CASE_TITLE, 'UTF-8') === $original) {
             return mb_convert_case($modified, MB_CASE_TITLE, 'UTF-8');
