@@ -6,8 +6,8 @@ namespace Ruflector\SpeechPart;
 class Adverb
 {
     public const ADVERB_PATTERNS = [
-        'о$' => true,
-        'е$' => true,
-        'и$' => true,
+        'о$',
+        'е$',
+        'и$',
     ];
 }

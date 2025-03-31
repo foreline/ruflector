@@ -5,9 +5,9 @@ namespace Ruflector\SpeechPart;
 
 class AdverbialParticiple
 {
-    private const ADVERBIAL_PARTICIPLE_PATTERNS = [
-        'а$' => true,
-        'я$' => true,
-        'ши$' => true,
+    public const ADVERBIAL_PARTICIPLE_PATTERNS = [
+        'а$',
+        'я$',
+        'ши$',
     ];
 }

@@ -3,25 +3,47 @@ declare(strict_types=1);
 
 namespace Ruflector\SpeechPart;
 
+/**
+ * @todo
+ */
 class Adjective
 {
     public const ADJECTIVE_PATTERNS = [
-        'ый$' => true,     // Masculine adjectives
-        'ая$' => true,     // Feminine adjectives
-        'ое$' => true,     // Neuter adjectives
-        'ий$' => true,     // Masculine possessive adjectives
+        'ый$', // Masculine adjectives
+        'ая$', // Feminine adjectives
+        'ое$', // Neuter adjectives
+        'ий$', // Masculine possessive adjectives
     ];
     
     private const MASCULINE_ENDINGS = [
-        // @todo
+        'ий$',
+        'ый$',
     ];
     
     private const FEMININE_ENDINGS = [
-        // @todo
+        'ая$',
     ];
     
     private const NEUTER_ENDINGS = [
-        // @todo
+        'ое$',
     ];
     
+    /**
+     * @param string $word
+     * @return bool
+     */
+    public static function isAdjective(string $word): bool
+    {
+        // @todo check for special words
+        
+        $patterns = array_merge(self::MASCULINE_ENDINGS, self::FEMININE_ENDINGS, self::NEUTER_ENDINGS);
+        
+        foreach ( $patterns as $pattern ) {
+            if ( preg_match("/$pattern/", $word) ) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
 }

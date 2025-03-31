@@ -22,7 +22,7 @@ class GenderDetector
     {
         return match ( SpeechPartDetector::detect($word) ) {
             SpeechPart::NOUN        => NounGenderDetector::detect($word),
-            SpeechPart::ADJECTIVE   => AdjectiveGenderDetector::detect($word),
+            //SpeechPart::ADJECTIVE   => AdjectiveGenderDetector::detect($word),
             default                 => throw new NotImplementedException(
                 sprintf('Not implemented for speech part: %s',
                     SpeechPartDetector::detect($word)->value

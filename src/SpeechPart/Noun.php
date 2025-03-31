@@ -8,38 +8,38 @@ namespace Ruflector\SpeechPart;
  */
 class Noun
 {
-    public const NOUN_PATTERNS = [
-        // Common noun endings
-        'а$' => true,      // Feminine nouns (мама, книга)
-        'о$' => true,      // Neuter nouns (окно, море)
-        '[бвгджзклмнпрстфхцчшщ]$' => true,  // Masculine consonant-ending nouns
-        'ь$' => true,      // Masculine soft-sign ending nouns
-        'й$' => true,      // Masculine й-ending nouns
-        'ть$' => true,     // Feminine ть-ending nouns
-    ];
-    
     public const MASCULINE_ENDINGS = [
         // Consonants (most common)
-        '[^аеиоуыэюя]',
+        '[^аеиоуыэюя]$',
         // Special endings
-        'ть',
-        'й',
-        'ь'
+        'ть$',
+        'й$',
+        'ь$'
     ];
     
     public const FEMININE_ENDINGS = [
-        'а',
-        'я',
-        'ь', // Special case requiring memorization
-        'ия',
-        'ость'
+        'а$',
+        'я$',
+        'ь$', // Special case requiring memorization
+        'ия$',
+        'ость$'
     ];
     
     public const NEUTER_ENDINGS = [
-        'о',
-        'е',
-        'ие',
-        'мя'
+        'о$',
+        'е$',
+        'ие$',
+        'мя$'
+    ];
+    
+    public const NOUN_PATTERNS = [
+        // Common noun endings
+        'а$',      // Feminine nouns (мама, книга)
+        'о$',      // Neuter nouns (окно, море)
+        '[бвгджзклмнпрстфхцчшщ]$',  // Masculine consonant-ending nouns
+        'ь$',      // Masculine soft-sign ending nouns
+        'й$',      // Masculine й-ending nouns
+        'ть$',     // Feminine ть-ending nouns
     ];
     
     // @fixme get from /src/reference/nouns/special_masculine_words.json5 file
@@ -49,4 +49,23 @@ class Noun
         'дядя',    // uncle
         'папа'     // dad
     ];
+    
+    /**
+     * @param string $word
+     * @return bool
+     */
+    public static function isNoun(string $word): bool
+    {
+        // @todo check for special words
+        
+        $patterns = array_merge(self::MASCULINE_ENDINGS, self::FEMININE_ENDINGS, self::NEUTER_ENDINGS);
+        
+        foreach ( $patterns as $pattern ) {
+            if ( preg_match("/$pattern/", $word) ) {
+                return true;
+            }
+        }
+        
+        return false;
+    }
 }

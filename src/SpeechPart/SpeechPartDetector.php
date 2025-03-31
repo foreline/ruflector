@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Ruflector\SpeechPart;
 
-use ReflectionClass;
 use ValueError;
 
 /**
@@ -29,12 +28,22 @@ class SpeechPartDetector
             return SpeechPart::COMPOUND;
         }*/
         
-        $patterns = self::getSpeechPartPatterns();
+        if ( Adjective::isAdjective($baseForm) ) {
+            return SpeechPart::ADJECTIVE;
+        }
+        
+        if ( Noun::isNoun($baseForm) ) {
+            return SpeechPart::NOUN;
+        }
+        
+        $speechPartPatterns = self::getSpeechPartPatterns();
     
         // Check each part of speech in priority order
-        foreach ( $patterns as $pattern => $_ ) {
-            if ( preg_match("/$pattern/", $baseForm) ) {
-                return self::getSpeechPartFromPattern($pattern);
+        foreach ( $speechPartPatterns as $speechPart => $patterns ) {
+            foreach ( $patterns as $pattern ) {
+                if ( preg_match("/$pattern/", $baseForm) ) {
+                    return SpeechPart::from($speechPart);
+                }
             }
         }
     
@@ -79,38 +88,19 @@ class SpeechPartDetector
     }
     
     /**
-     * Maps pattern matches to speech parts
-     *
-     * @param string $pattern The matched pattern
-     * @return SpeechPart The corresponding part of speech
-     */
-    private static function getSpeechPartFromPattern(string $pattern): SpeechPart
-    {
-        return match(true) {
-            str_ends_with($pattern, 'а$') || str_ends_with($pattern, 'о$') => SpeechPart::NOUN,
-            str_ends_with($pattern, 'ый$') => SpeechPart::ADJECTIVE,
-            str_ends_with($pattern, 'один$') => SpeechPart::NUMERAL,
-            str_ends_with($pattern, 'он$') || str_ends_with($pattern, 'она$') => SpeechPart::PRONOUN,
-            str_ends_with($pattern, 'ить$') => SpeechPart::VERB,
-            str_ends_with($pattern, 'ущий$') => SpeechPart::PARTICIPLE,
-            str_ends_with($pattern, 'а$') && !str_ends_with($pattern, 'ая$') => SpeechPart::ADVERBIAL_PARTICIPLE,
-            str_ends_with($pattern, 'о$') && !str_ends_with($pattern, 'ый$') => SpeechPart::ADVERB,
-            default => throw new ValueError("Unable to determine speech part from pattern: $pattern"),
-        };
-    }
-    
-    /**
-     * @return string[]
+     * @return array<string, array>
      */
     private static function getSpeechPartPatterns(): array
     {
-        $patterns = [];
-    
-        $patterns[] = (new ReflectionClass(Noun::class))->getConstants();
-        $patterns[] = (new ReflectionClass(Adjective::class))->getConstants();
-        
-        // @todo other speech parts
-        
-        return $patterns;
+        return [
+            SpeechPart::NOUN->value         => Noun::NOUN_PATTERNS,
+            SpeechPart::ADJECTIVE->value    => Adjective::ADJECTIVE_PATTERNS,
+            SpeechPart::VERB->value         => Verb::VERB_PATTERNS,
+            SpeechPart::PRONOUN->value      => Pronoun::PRONOUN_PATTERNS,
+            SpeechPart::NUMERAL->value      => Numeral::NUMERAL_PATTERNS,
+            SpeechPart::PARTICIPLE->value   => Participle::PARTICIPLE_PATTERNS,
+            SpeechPart::ADVERBIAL_PARTICIPLE->value => AdverbialParticiple::ADVERBIAL_PARTICIPLE_PATTERNS,
+            SpeechPart::ADVERB->value       => Adverb::ADVERB_PATTERNS
+        ];
     }
 }

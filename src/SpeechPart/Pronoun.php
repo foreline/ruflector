@@ -6,18 +6,18 @@ namespace Ruflector\SpeechPart;
 class Pronoun
 {
     public const PRONOUN_PATTERNS = [
-        'он$' => true,
-        'она$' => true,
-        'оно$' => true,
-        'они$' => true,
-        'я$' => true,
-        'ты$' => true,
-        'мы$' => true,
-        'вы$' => true,
-        'что$' => true,
-        'кто$' => true,
-        'этот$' => true,
-        'тот$' => true,
+        'он$',
+        'она$',
+        'оно$',
+        'они$',
+        'я$',
+        'ты$',
+        'мы$',
+        'вы$',
+        'что$',
+        'кто$',
+        'этот$',
+        'тот$',
     ];
     
 }

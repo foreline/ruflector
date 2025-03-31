@@ -20,7 +20,7 @@ class NounGenderDetector extends GenderDetector
         self::validateInput($word);
     
         // Check special cases first
-        if (in_array(strtolower($word), Noun::SPECIAL_MASCULINE_WORDS)) {
+        if ( in_array(strtolower($word), Noun::SPECIAL_MASCULINE_WORDS) ) {
             return Gender::MASCULINE;
         }
     
@@ -28,21 +28,22 @@ class NounGenderDetector extends GenderDetector
         $baseForm = self::getBaseForm($word);
     
         // Check endings in order of priority
-        foreach (Noun::MASCULINE_ENDINGS as $ending) {
-            if (str_ends_with($baseForm, $ending)) {
+    
+        foreach ( Noun::FEMININE_ENDINGS as $ending ) {
+            if ( preg_match("/{$ending}/u", $baseForm) ) {
+                return Gender::FEMININE;
+            }
+        }
+        
+        foreach ( Noun::MASCULINE_ENDINGS as $ending ) {
+            if ( preg_match("/{$ending}/u", $baseForm) ) {
                 return Gender::MASCULINE;
             }
         }
     
-        foreach (Noun::NEUTER_ENDINGS as $ending) {
-            if (str_ends_with($baseForm, $ending)) {
+        foreach ( Noun::NEUTER_ENDINGS as $ending ) {
+            if ( preg_match("/{$ending}/u", $baseForm) ) {
                 return Gender::NEUTER;
-            }
-        }
-    
-        foreach (Noun::FEMININE_ENDINGS as $ending) {
-            if (str_ends_with($baseForm, $ending)) {
-                return Gender::FEMININE;
             }
         }
     
@@ -55,6 +56,8 @@ class NounGenderDetector extends GenderDetector
      */
     private static function getBaseForm(string $word): string
     {
+        // @fixme
+        return $word;
         // Remove common case endings
         return preg_replace('/(а|и|ы|ом|ой|ю)$/', '', $word);
     }
