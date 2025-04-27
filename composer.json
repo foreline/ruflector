@@ -23,5 +23,8 @@
     },
     "require": {
         "ext-mbstring": "*"
+    },
+    "scripts": {
+        "phpstan": "vendor/bin/phpstan analyse -c phpstan.neon"
     }
 }
