@@ -1,3 +1,4 @@
 /.idea
 /vendor
 /.proj2file
+.phpunit.result.cache

@@ -9,8 +9,11 @@ variables:
 
 stages:
   - build
+  - lint
+  - check
   - test
 
+# Install dependencies
 job-composer:
   stage: build
   before_script:
@@ -26,10 +29,43 @@ job-composer:
     paths:
       - vendor/
 
+# Run php syntax check
+job-syntax-check:
+  stage: lint
+  before_script:
+    - echo "Running PHP syntax check"
+  script:
+    - find . -name "*.php" -exec php -l {} \;
+  allow_failure: false
+  dependencies:
+    - job-composer
+
+# Run PHPStan code quality analysis
+job-phpstan:
+  stage: test
+  before_script:
+    - echo "Running PHPStan code quality analysis job"
+  script:
+    - php ./vendor/bin/phpstan analyze -c phpstan.neon --no-progress --error-format gitlab > ./phpstan-report.json
+    - ls -lha
+  artifacts:
+    untracked: true
+    paths:
+      - ./phpstan-report.json
+    expire_in: 1 hour
+    when: always
+    reports:
+      codequality: "./phpstan-report.json"
+  allow_failure: false
+
+# Run PHPUnit tests
 job-test:
   stage: test
+  before_script:
+    - echo "Running PHPUnit Test Job"
+    - ls -lha
   script:
-    - vendor/bin/phpunit ${PHPUNIT_FLAGS}
-  artifacts:
-    when: always
+    - php ./vendor/bin/phpunit tests
+
+
 
