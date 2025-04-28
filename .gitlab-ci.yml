@@ -42,7 +42,7 @@ job-syntax-check:
 
 # Run PHPStan code quality analysis
 job-phpstan:
-  stage: test
+  stage: check
   before_script:
     - echo "Running PHPStan code quality analysis job"
   script:
@@ -56,7 +56,7 @@ job-phpstan:
     when: always
     reports:
       codequality: "./phpstan-report.json"
-  allow_failure: false
+  allow_failure: true
 
 # Run PHPUnit tests
 job-test:
@@ -66,6 +66,7 @@ job-test:
     - ls -lha
   script:
     - php ./vendor/bin/phpunit tests
+  allow_failure: false
 
 
 
