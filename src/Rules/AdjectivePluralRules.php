@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Ruflector\Rules;
 
 /**
- * Правила склонения прилагательных
+ * Правила склонения прилагательных в единственное число
  */
 class AdjectivePluralRules
 {

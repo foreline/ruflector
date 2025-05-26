@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Ruflector\Rules;
 
 /**
- * Правила склонения существительных
+ * Правила склонения существительных по множественное число
  */
 class NounPluralRules
 {
@@ -13,6 +13,7 @@ class NounPluralRules
             'к' => 'ки',
             'в' => 'вы',
             'т' => 'ты',
+            'д' => 'ды',
         ],
     ];
     

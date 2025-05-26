@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Ruflector;
 
 use Exception;
+use JsonException;
 use Ruflector\Exception\NotImplementedException;
 use Ruflector\Gender\Gender;
 use Ruflector\Gender\GenderDetector;
@@ -17,13 +18,7 @@ use ValueError;
  */
 class Ruflector
 {
-    // @fixme load from /src/reference/always_singular_nouns.json file
-    private const ALWAYS_SINGULAR = [
-        'мука', 'любовь', 'снег',
-        // Add more always-singular words here
-    ];
-    
-    // @fixme load from /src/reference/always/plural_nouns.json file
+    // @fixme load from /src/reference/nouns/always_plural_nouns.json file
     private const ALWAYS_PLURAL = [
         'обои', 'бусы', 'весы',
         // Add more always-plural words here
@@ -41,6 +36,7 @@ class Ruflector
     
     /**
      * Pluralizes a russian language word or phrase
+     * @throws JsonException
      */
     public function pluralize(string $text): string
     {
@@ -61,6 +57,7 @@ class Ruflector
      * Pluralizes russian language single word
      * @param string $word
      * @return string
+     * @throws JsonException
      */
     public function pluralizeWord(string $word): string
     {
@@ -146,20 +143,25 @@ class Ruflector
     /**
      * @param string $word
      * @return string
+     * @throws JsonException
      */
     private function applyPluralRules(string $word): string
     {
         $lowerWord = mb_strtolower($word);
-    
-        if ( in_array($lowerWord, self::ALWAYS_SINGULAR) ) {
-            return $word;
-        }
     
         try {
             $speechPart = SpeechPartDetector::detect($lowerWord);
             $gender = GenderDetector::detect($lowerWord);
         } catch (Exception $e) {
             //return $word;
+        }
+        
+        if ( $speechPart->isNoun() && $this->isAlwaysSingularNoun($word) ) {
+            return $word; // Always singular nouns
+        }
+        
+        if ( $special = $this->getSpecial($word) ) {
+            return $special;
         }
     
         // Handle masculine nouns
@@ -278,5 +280,51 @@ class Ruflector
     {
         $vowels = ['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я'];
         return !in_array(mb_strtolower($char), $vowels);
+    }
+    
+    /**
+     * @param string $word
+     * @return bool
+     * @throws JsonException
+     */
+    private function isAlwaysSingularNoun(string $word): bool
+    {
+        $lowerWord = mb_strtolower($word);
+        $file = __DIR__ . '/reference/nouns/always_singular_nouns.json';
+        
+        if ( !$content = file_get_contents($file) ) {
+            return false;
+        }
+        
+        $alwaysSingularNouns = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        
+        if ( in_array($lowerWord, $alwaysSingularNouns, true ) ) {
+            return true;
+        }
+        
+        return false;
+    }
+    
+    /**
+     * @param string $word
+     * @return bool|string
+     * @throws JsonException
+     */
+    private function getSpecial(string $word): bool|string
+    {
+        $lowerWord = mb_strtolower($word);
+        $file = __DIR__ . '/reference/nouns/special_masculine_words.json';
+    
+        if ( !$content = file_get_contents($file) ) {
+            return false;
+        }
+    
+        $specialMasculineWords = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+    
+        if ( array_key_exists($lowerWord, $specialMasculineWords) ) {
+            return $specialMasculineWords[$lowerWord];
+        }
+    
+        return false;
     }
 }

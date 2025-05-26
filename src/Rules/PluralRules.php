@@ -8,7 +8,7 @@ use Ruflector\GrammaticalCase\GrammaticalCase;
 use Ruflector\SpeechPart\SpeechPart;
 
 /**
- * Правила склонения
+ * Правила склонения во множественное число
  */
 class PluralRules
 {

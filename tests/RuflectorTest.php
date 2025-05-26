@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Ruflector\Exception\NotImplementedException;
 use Ruflector\Ruflector;
 use PHPUnit\Framework\TestCase;
 
@@ -13,6 +14,10 @@ class RuflectorTest extends TestCase
 {
     // Singular to plural
     private array $s2PAssets = [
+        'склад' => 'склады',
+        'город' => 'города',
+        'пруд'  => 'пруды',
+        'лед'   => 'льды',
         'обращение' => 'обращения',
         'услуга'    => 'услуги',
         'актив'     => 'активы',
@@ -29,13 +34,14 @@ class RuflectorTest extends TestCase
         'мука'  => 'мука',
         'обрыв' => 'обрывы',
         'вызов' => 'вызовы',
-        'сложный тест'  => 'сложные тесты'
+        'сложный тест'  => 'сложные тесты',
         //'корень дерева' => 'корни деревьев',
         //'корень петрушки' => 'корни петрушки',
     ];
     
     /**
      * @return void
+     * @throws NotImplementedException
      */
     public function testPluralize(): void
     {
@@ -46,11 +52,12 @@ class RuflectorTest extends TestCase
         
         // Act and Assert
         foreach ( $pluralizations as $input => $expected ) {
-            static::assertEquals($expected, $ruflector->pluralize($input), sprintf(
+            $actual = $ruflector->pluralize($input);
+            static::assertEquals($expected, $actual, sprintf(
                 'Failed pluralizing "%s". Expected "%s", got "%s"',
                 $input,
                 $expected,
-                $ruflector->pluralize($input)
+                $actual
             ));
         }
     }
