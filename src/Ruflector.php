@@ -11,6 +11,7 @@ use Ruflector\Gender\GenderDetector;
 use Ruflector\GrammaticalCase\GrammaticalCase;
 use Ruflector\Rules\PluralRules;
 use Ruflector\SpeechPart\SpeechPartDetector;
+use Throwable;
 use ValueError;
 
 /**
@@ -36,21 +37,24 @@ class Ruflector
     
     /**
      * Pluralizes a russian language word or phrase
-     * @throws JsonException
      */
     public function pluralize(string $text): string
     {
-        $this->phraseGender = $this->detectPhraseGender($text);
-        
-        $words = explode(' ', $text);
-        
-        $pluralizedWords = [];
-        
-        foreach ( $words as $word ) {
-            $pluralizedWords[] = $this->pluralizeWord($word);
+        try {
+            $this->phraseGender = $this->detectPhraseGender($text);
+    
+            $words = explode(' ', $text);
+    
+            $pluralizedWords = [];
+    
+            foreach ( $words as $word ) {
+                $pluralizedWords[] = $this->pluralizeWord($word);
+            }
+    
+            return implode(' ', $pluralizedWords);
+        } catch (Throwable) {
+            return $text;
         }
-        
-        return implode(' ', $pluralizedWords);
     }
     
     /**
@@ -129,15 +133,20 @@ class Ruflector
      */
     public function singularize(string $text): string
     {
-        $words = preg_split('/\s+/', $text);
-        
-        $singularizedWords = [];
-        
-        foreach ( $words as $word ) {
-            $singularizedWords[] = $this->applySingularRules($word);
+        try {
+            $words = preg_split('/\s+/', $text);
+    
+            $singularizedWords = [];
+    
+            foreach ( $words as $word ) {
+                $singularizedWords[] = $this->applySingularRules($word);
+            }
+    
+            return implode(' ', $singularizedWords);
+        } catch (Throwable) {
+            // If any error occurs, return the original text
+            return $text;
         }
-        
-        return implode(' ', $singularizedWords);
     }
     
     /**

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
-use Ruflector\Exception\NotImplementedException;
+use JsonException;
 use Ruflector\Ruflector;
 use PHPUnit\Framework\TestCase;
 
@@ -41,7 +41,7 @@ class RuflectorTest extends TestCase
     
     /**
      * @return void
-     * @throws NotImplementedException
+     * @throws JsonException
      */
     public function testPluralize(): void
     {
