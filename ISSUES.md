@@ -2,7 +2,7 @@
 
 ## Bugs
 
-- [ ] **Incorrect pluralization for neuter nouns ending in "мя"**
+- [x] **Incorrect pluralization for neuter nouns ending in "мя"**
   - Words like "время" are incorrectly pluralized to "времи" instead of "времена"
   - Location: `src/Rules/NounPluralRules.php` and `src/Ruflector.php`
   - Fix needed: Add special handling for neuter nouns ending in "мя" which should become "мена"
@@ -30,7 +30,7 @@
 ## Features
 
 - [ ] **Plural forms in compound expressions** (Priority: high)
-  - Implement a pluralization mode for compound expressions, consisting of nouns: when forming plural forms in compound expressions, only the main word (the defining word) is declined if it is a noun. This occurs because the main word carries the primary semantic meaning in the construction, while dependent words agree with it in number.
+  - Implement a pluralization mode for compound expressions, consisting of nouns. The mode should allow to pluralize all words in phrase or only the main noun word (which is the default mode). When forming plural forms in compound expressions, only the main word (the defining word) is declined if it is a noun. This occurs because the main word carries the primary semantic meaning in the construction, while dependent words agree with it in number.
   - Examples: 
     - "протокол доступа" -> "протоколы доступа" (Main word: протокол (noun), Dependent word: доступа (remains unchanged, genitive case))
     - "источник обращения" -> "источники обращения" (Main word: источник (noun), Dependent word: обращения (remains unchanged, genitive case))

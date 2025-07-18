@@ -35,8 +35,9 @@ class NounPluralRules
     
     public const NEUTER = [
         'nominative' => [
-            'е' => 'я',
+            'мя' => 'мена',  // Special case for neuter nouns ending in "мя" - must come first
             'о' => 'а',
+            'е' => 'я',
         ]
     ];
 }

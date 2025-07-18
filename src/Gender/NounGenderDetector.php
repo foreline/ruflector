@@ -25,10 +25,14 @@ class NounGenderDetector extends GenderDetector
         }
     
         // Remove case endings if present
-        $baseForm = self::getBaseForm($word);
+        $baseForm = self::getBaseForm($word);        // Check endings in order of priority (specific patterns first)
     
-        // Check endings in order of priority
-    
+        foreach ( Noun::NEUTER_ENDINGS as $ending ) {
+            if ( preg_match("/{$ending}/u", $baseForm) ) {
+                return Gender::NEUTER;
+            }
+        }
+
         foreach ( Noun::FEMININE_ENDINGS as $ending ) {
             if ( preg_match("/{$ending}/u", $baseForm) ) {
                 return Gender::FEMININE;
@@ -38,12 +42,6 @@ class NounGenderDetector extends GenderDetector
         foreach ( Noun::MASCULINE_ENDINGS as $ending ) {
             if ( preg_match("/{$ending}/u", $baseForm) ) {
                 return Gender::MASCULINE;
-            }
-        }
-    
-        foreach ( Noun::NEUTER_ENDINGS as $ending ) {
-            if ( preg_match("/{$ending}/u", $baseForm) ) {
-                return Gender::NEUTER;
             }
         }
     
