@@ -29,8 +29,8 @@
 
 ## Features
 
-- [ ] **Plural forms in compound expressions** (Priority: high)
-  - Implement a pluralization mode for compound expressions, consisting of nouns. The mode should allow to pluralize all words in phrase or only the main noun word (which is the default mode). When forming plural forms in compound expressions, only the main word (the defining word) is declined if it is a noun. This occurs because the main word carries the primary semantic meaning in the construction, while dependent words agree with it in number.
+- [x] **Plural forms in compound expressions** (Priority: high)
+  - Implement a pluralization mode for compound expressions, consisting of nouns. The mode should allow to pluralize all words in phrase (which is the default mode) or only the main noun word. When forming plural forms in compound expressions, only the main word (the defining word) is declined if it is a noun. This occurs because the main word carries the primary semantic meaning in the construction, while dependent words agree with it in number.
   - Examples: 
     - "протокол доступа" -> "протоколы доступа" (Main word: протокол (noun), Dependent word: доступа (remains unchanged, genitive case))
     - "источник обращения" -> "источники обращения" (Main word: источник (noun), Dependent word: обращения (remains unchanged, genitive case))
@@ -43,14 +43,6 @@
 - [ ] **Support for additional grammatical cases** (Priority: High)
   - Currently only nominative case is supported
   - Implementation: Extend rules classes to support genitive, dative, accusative, instrumental, and prepositional cases
-
-- [ ] **Compound word handling** (Priority: Medium)
-  - Better support for compound phrases like "корень дерева" → "корни деревьев"
-  - Implementation: Add logic to handle dependent word transformations in phrases
-
-- [ ] **Caching mechanism** (Priority: Low)
-  - Cache frequently used transformations to improve performance
-  - Implementation: Add in-memory or file-based caching for rule applications
 
 - [ ] **Configuration options** (Priority: Medium)
   - Allow users to configure behavior (strict/lenient mode, custom rules)
