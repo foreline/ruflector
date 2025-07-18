@@ -2,3 +2,4 @@
 /vendor
 /.proj2file
 /.phpunit.result.cache
+/.phpunit.cache

@@ -38,7 +38,7 @@ class Ruflector
     /**
      * Pluralizes a russian language word or phrase
      */
-    public function pluralize(string $text): string
+    public function pluralize(string $text, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE): string
     {
         try {
             $this->phraseGender = $this->detectPhraseGender($text);
@@ -48,7 +48,7 @@ class Ruflector
             $pluralizedWords = [];
     
             foreach ( $words as $word ) {
-                $pluralizedWords[] = $this->pluralizeWord($word);
+                $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
             }
     
             return implode(' ', $pluralizedWords);
@@ -60,10 +60,11 @@ class Ruflector
     /**
      * Pluralizes russian language single word
      * @param string $word
+     * @param GrammaticalCase $grammaticalCase
      * @return string
      * @throws JsonException
      */
-    public function pluralizeWord(string $word): string
+    public function pluralizeWord(string $word, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE): string
     {
         return $this->applyPluralRules($word);
     }
@@ -162,7 +163,7 @@ class Ruflector
             $speechPart = SpeechPartDetector::detect($lowerWord);
             $gender = GenderDetector::detect($lowerWord);
         } catch (Exception $e) {
-            //return $word;
+            return $word;
         }
         
         if ( $speechPart->isNoun() && $this->isAlwaysSingularNoun($word) ) {

@@ -15,7 +15,8 @@ class RuflectorTest extends TestCase
     // Singular to plural
     private array $s2PAssets = [
         //'Зона хранения' => 'Зоны хранения',
-        'река' => 'реки',
+        'время' => 'время',
+        'река'  => 'реки',
         'лампа' => 'лампы',
         'книга' => 'книги',
         'зона'  => 'зоны',
@@ -79,11 +80,12 @@ class RuflectorTest extends TestCase
         
         // Act and Assert
         foreach ( $singularizations as $input => $expected ) {
-            static::assertEquals($expected, $ruflector->singularize($input), sprintf(
+            $actual = $ruflector->singularize($input);
+            static::assertEquals($expected, $actual, sprintf(
                 'Failed singularizing "%s". Expected "%s", got "%s"',
                 $input,
                 $expected,
-                $ruflector->singularize($input)
+                $actual
             ));
         }
     }

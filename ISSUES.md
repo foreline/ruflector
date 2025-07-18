@@ -1,0 +1,124 @@
+# Issues and Improvements for Ruflector
+
+## Bugs
+
+- [ ] **Incorrect pluralization for neuter nouns ending in "мя"**
+  - Words like "время" are incorrectly pluralized to "времи" instead of "времена"
+  - Location: `src/Rules/NounPluralRules.php` and `src/Ruflector.php`
+  - Fix needed: Add special handling for neuter nouns ending in "мя" which should become "мена"
+
+- [ ] **Inconsistent file loading in ALWAYS_PLURAL constant**
+  - The `ALWAYS_PLURAL` constant is hardcoded in `Ruflector.php` with a `@fixme` comment to load from JSON file
+  - Location: `src/Ruflector.php:25`
+  - Fix needed: Load data from `src/reference/nouns/always_plural_nouns.json` file
+
+- [ ] **Missing error handling for file operations**
+  - `isAlwaysSingularNoun()` and `getSpecial()` methods don't handle file read errors properly
+  - Location: `src/Ruflector.php:306, 324`
+  - Fix needed: Add proper error handling and logging for file operations
+
+- [ ] **Unused grammaticalCase parameter**
+  - The `grammaticalCase` parameter in `pluralize()` and `pluralizeWord()` is passed but not used consistently
+  - Location: `src/Ruflector.php:40, 66`
+  - Fix needed: Either implement proper case handling or remove unused parameters
+
+- [ ] **Inconsistent case preservation**
+  - Case preservation is only applied in singularization but not pluralization
+  - Location: `src/Ruflector.php:272`
+  - Fix needed: Apply case preservation consistently in both directions
+
+## Features
+
+- [ ] **Plural forms in compound expressions** (Priority: high)
+  - Implement a pluralization mode for compound expressions, consisting of nouns: when forming plural forms in compound expressions, only the main word (the defining word) is declined if it is a noun. This occurs because the main word carries the primary semantic meaning in the construction, while dependent words agree with it in number.
+  - Examples: 
+    - "протокол доступа" -> "протоколы доступа" (Main word: протокол (noun), Dependent word: доступа (remains unchanged, genitive case))
+    - "источник обращения" -> "источники обращения" (Main word: источник (noun), Dependent word: обращения (remains unchanged, genitive case))
+    - "степень влияния" -> "степени влияния" 
+    - "запрос на изменение" -> "запросы на изменение" (Main word: запрос (noun), Dependent words: на (preposition) and изменение (remains unchanged))
+    - "статус обращения" -> "статусы обращения"
+  - It's important to note that in all these cases, the main words ("протокол", "источник", "степень", "запрос", "статус") are masculine nouns that follow the second declension pattern. The dependent words remain unchanged because they are either in the genitive case (all cases with "-а") or connected by the preposition "на".
+  - Needs a separate test case
+
+- [ ] **Support for additional grammatical cases** (Priority: High)
+  - Currently only nominative case is supported
+  - Implementation: Extend rules classes to support genitive, dative, accusative, instrumental, and prepositional cases
+
+- [ ] **Compound word handling** (Priority: Medium)
+  - Better support for compound phrases like "корень дерева" → "корни деревьев"
+  - Implementation: Add logic to handle dependent word transformations in phrases
+
+- [ ] **Caching mechanism** (Priority: Low)
+  - Cache frequently used transformations to improve performance
+  - Implementation: Add in-memory or file-based caching for rule applications
+
+- [ ] **Configuration options** (Priority: Medium)
+  - Allow users to configure behavior (strict/lenient mode, custom rules)
+  - Implementation: Add configuration class and factory pattern
+
+- [ ] **Stress marking support** (Priority: Low)
+  - Handle words with stress marks (ударения)
+  - Implementation: Add stress-aware transformation rules
+
+## Improvements
+
+### Code Organization and Architecture
+- [ ] **Separation of concerns**: Extract file operations into a separate service class
+- [ ] **Strategy pattern**: Implement strategy pattern for different transformation approaches
+- [ ] **Factory pattern**: Use factory for creating rule instances
+- [ ] **Interface segregation**: Define interfaces for detectors and rule providers
+
+### Performance Optimizations
+- [ ] **Lazy loading**: Load JSON reference files only when needed
+- [ ] **Rule compilation**: Pre-compile regex patterns for better performance
+- [ ] **Memory optimization**: Use generators for large data sets
+- [ ] **Benchmark tests**: Add performance testing to prevent regressions
+
+### Error Handling and Logging
+- [ ] **Custom exceptions**: Create specific exception classes for different error types
+- [ ] **Logging integration**: Add PSR-3 compatible logging
+- [ ] **Graceful degradation**: Better fallback mechanisms when detection fails
+- [ ] **Error context**: Provide more detailed error information
+
+### Testing and Quality
+- [ ] **Increase PHPStan level**: Current level 1 is too low, should be at least level 6
+- [ ] **Add integration tests**: Test complex phrase transformations
+- [ ] **Property-based testing**: Use random word generation for edge case discovery
+- [ ] **Mutation testing**: Ensure test quality with mutation testing tools
+- [ ] **Code coverage**: Add code coverage reporting and ensure >90% coverage
+
+### Documentation and Developer Experience
+- [ ] **API documentation**: Add comprehensive PHPDoc comments
+- [ ] **Usage examples**: More extensive examples in README
+- [ ] **Changelog**: Maintain proper changelog following semantic versioning
+- [ ] **Contributing guide**: Add guidelines for contributors
+- [ ] **Type hints**: Improve type hints throughout the codebase
+
+### Data Management
+- [ ] **JSON schema validation**: Validate reference JSON files against schemas
+- [ ] **Data source documentation**: Document sources for linguistic rules
+- [ ] **Version reference data**: Track versions of linguistic data
+- [ ] **External data sources**: Consider integrating with external linguistic databases
+
+### Extensibility
+- [ ] **Plugin system**: Allow custom rule plugins
+- [ ] **Rule priority system**: Allow overriding default rules
+- [ ] **Custom word lists**: Allow users to provide custom word lists
+- [ ] **Transformation callbacks**: Allow custom transformation functions
+
+### Internationalization Foundation
+- [ ] **Abstract language interfaces**: Prepare architecture for other Slavic languages
+- [ ] **Unicode normalization**: Ensure consistent Unicode handling
+- [ ] **Encoding handling**: Robust encoding detection and conversion
+
+### Development Tools
+- [ ] **CLI tool**: Add command-line interface for testing transformations
+- [ ] **Debug mode**: Add verbose mode showing transformation steps
+- [ ] **Rule visualization**: Tool to visualize which rules are applied
+- [ ] **Performance profiler**: Built-in profiling for optimization
+
+### Security and Reliability
+- [ ] **Input validation**: Strict validation of input parameters
+- [ ] **Resource limits**: Prevent memory exhaustion on large inputs
+- [ ] **Thread safety**: Ensure thread-safe operations if needed
+- [ ] **Dependency management**: Regular security updates for dependencies
