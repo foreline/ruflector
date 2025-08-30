@@ -51,7 +51,11 @@ class Ruflector
         
         // If it's a single word, pluralize normally
         if (count($words) === 1) {
-            return $this->pluralizeWord($words[0], $grammaticalCase);
+            try {
+                return $this->pluralizeWord($words[0], $grammaticalCase);
+            } catch (Throwable) {
+                return $text;
+            }
         }
         
         // Handle compound expressions based on mode
