@@ -24,6 +24,8 @@ enum SpeechPart: string
     case ADVERBIAL_PARTICIPLE = 'adverbial_participle';
     // наречие
     case ADVERB = 'adverb';
+    // предлог
+    case PREPOSITION = 'preposition';
     
     /**
      * Checks if the current speech part represents a noun
@@ -95,5 +97,14 @@ enum SpeechPart: string
     public function isAdverb(): bool
     {
         return $this === self::ADVERB;
+    }
+    
+    /**
+     * Checks if the current speech part represents a preposition
+     * @return bool
+     */
+    public function isPreposition(): bool
+    {
+        return $this === self::PREPOSITION;
     }
 }

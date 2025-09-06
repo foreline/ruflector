@@ -11,6 +11,7 @@ use Ruflector\Gender\GenderDetector;
 use Ruflector\GrammaticalCase\GrammaticalCase;
 use Ruflector\Rules\PluralRules;
 use Ruflector\SpeechPart\SpeechPartDetector;
+use Ruflector\SpeechPart\InvariableWordDetector;
 use Throwable;
 use ValueError;
 
@@ -129,10 +130,20 @@ class Ruflector
     private function pluralizeCompoundExpression(array $words, GrammaticalCase $grammaticalCase, PluralizationMode $mode): string
     {
         if ($mode === PluralizationMode::ALL_WORDS) {
-            // Pluralize all words
+            // Pluralize all words, but skip invariable words (like prepositions)
             $pluralizedWords = [];
             foreach ($words as $word) {
-                $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                if (InvariableWordDetector::shouldNotBePluralized($word)) {
+                    // Keep invariable words unchanged
+                    $pluralizedWords[] = $word;
+                } else {
+                    try {
+                        $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                    } catch (Throwable) {
+                        // If pluralization fails, keep the original word
+                        $pluralizedWords[] = $word;
+                    }
+                }
             }
             return implode(' ', $pluralizedWords);
         }
@@ -141,10 +152,18 @@ class Ruflector
         $mainNounIndex = $this->findMainNoun($words);
         
         if ($mainNounIndex === null) {
-            // No main noun found, fallback to pluralizing all words
+            // No main noun found, fallback to safe pluralization with invariable word detection
             $pluralizedWords = [];
             foreach ($words as $word) {
-                $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                if (InvariableWordDetector::shouldNotBePluralized($word)) {
+                    $pluralizedWords[] = $word;
+                } else {
+                    try {
+                        $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                    } catch (Throwable) {
+                        $pluralizedWords[] = $word;
+                    }
+                }
             }
             return implode(' ', $pluralizedWords);
         }
@@ -153,7 +172,11 @@ class Ruflector
         foreach ($words as $index => $word) {
             if ($index === $mainNounIndex) {
                 // Pluralize the main noun
-                $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                try {
+                    $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                } catch (Throwable) {
+                    $pluralizedWords[] = $word;
+                }
             } else {
                 // Check if this word should be pluralized based on its relationship to the main noun
                 $pluralizedWords[] = $this->handleDependentWord($word, $index, $mainNounIndex, $words, $grammaticalCase);
@@ -175,17 +198,17 @@ class Ruflector
      */
     private function handleDependentWord(string $word, int $currentIndex, int $mainNounIndex, array $words, GrammaticalCase $grammaticalCase): string
     {
+        // First check if the word should not be pluralized at all (invariable words)
+        if (InvariableWordDetector::shouldNotBePluralized($word)) {
+            return $word;
+        }
+
         try {
             $speechPart = SpeechPartDetector::detect(mb_strtolower($word));
             
             // If it's an adjective that modifies the main noun, pluralize it
             if ($speechPart->isAdjective() && $this->isAdjectiveModifyingNoun($currentIndex, $mainNounIndex)) {
                 return $this->pluralizeWord($word, $grammaticalCase);
-            }
-            
-            // If it's a preposition, keep it unchanged
-            if ($this->isPreposition($word)) {
-                return $word;
             }
             
             // For dependent nouns in genitive case constructions, keep them unchanged
@@ -209,20 +232,6 @@ class Ruflector
     {
         // In Russian, adjectives usually come before the noun they modify
         return $adjectiveIndex < $nounIndex && ($nounIndex - $adjectiveIndex) <= 2;
-    }
-    
-    /**
-     * Checks if a word is a preposition
-     */
-    private function isPreposition(string $word): bool
-    {
-        $prepositions = [
-            'в', 'на', 'за', 'под', 'над', 'о', 'об', 'при', 'про', 'для', 'до', 'из', 'к', 'ко', 
-            'от', 'ото', 'по', 'с', 'со', 'у', 'через', 'без', 'возле', 'вокруг', 'впереди', 
-            'вследствие', 'между', 'ради', 'согласно', 'среди'
-        ];
-        
-        return in_array(mb_strtolower($word), $prepositions);
     }
     
     /**

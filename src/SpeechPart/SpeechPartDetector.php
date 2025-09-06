@@ -22,11 +22,17 @@ class SpeechPartDetector
     
         // Remove case endings for analysis
         $baseForm = mb_strtolower(self::getBaseForm($word));
-    
+        $originalWord = mb_strtolower(trim($word));
+
         // Check compound words first
         /*if ( self::isCompoundWord($baseForm) ) {
             return SpeechPart::COMPOUND;
         }*/
+        
+        // Check prepositions first since they are invariable and should not be declined
+        if ( Preposition::isPreposition($originalWord) ) {
+            return SpeechPart::PREPOSITION;
+        }
         
         if ( Adjective::isAdjective($baseForm) ) {
             return SpeechPart::ADJECTIVE;
@@ -100,7 +106,8 @@ class SpeechPartDetector
             SpeechPart::NUMERAL->value      => Numeral::NUMERAL_PATTERNS,
             SpeechPart::PARTICIPLE->value   => Participle::PARTICIPLE_PATTERNS,
             SpeechPart::ADVERBIAL_PARTICIPLE->value => AdverbialParticiple::ADVERBIAL_PARTICIPLE_PATTERNS,
-            SpeechPart::ADVERB->value       => Adverb::ADVERB_PATTERNS
+            SpeechPart::ADVERB->value       => Adverb::ADVERB_PATTERNS,
+            SpeechPart::PREPOSITION->value  => Preposition::PREPOSITION_PATTERNS
         ];
     }
 }

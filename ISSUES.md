@@ -7,6 +7,12 @@
   - Location: `src/Rules/NounPluralRules.php` and `src/Ruflector.php`
   - Fix needed: Add special handling for neuter nouns ending in "мя" which should become "мена"
 
+- [x] **Некорректное склонение предлогов**. В составных выражениях предлоги не должны склоняться.
+  - Например, "запрос на изменение" должен становиться "запросы на изменение", а не "запросы ны изменение".
+  - Например, "Ошибка в системе" должна становиться "Ошибки в системе", а не "Ошибки вы системы".
+  - Например, "Птица с крыльями" должна становиться "Птицы с крыльями", а не "Птицы сы крыльями".
+  - Fix implemented: Added comprehensive preposition detection through new `Preposition` class and `InvariableWordDetector`, enhanced `SpeechPartDetector` to identify prepositions, and modified pluralization logic to skip invariable words in both `MAIN_WORD_ONLY` and `ALL_WORDS` modes
+
 - [ ] **Inconsistent file loading in ALWAYS_PLURAL constant**
   - The `ALWAYS_PLURAL` constant is hardcoded in `Ruflector.php` with a `@fixme` comment to load from JSON file
   - Location: `src/Ruflector.php:25`
