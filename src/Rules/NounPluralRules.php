@@ -33,6 +33,18 @@ class NounPluralRules
             // General rule for most consonant endings (must come after specific ones)
             '([бвгджзйклмнпрстфхцчшщ])$' => '$1ы',
         ],
+        'genitive' => [
+            // Genitive plural endings for masculine nouns
+            'доступ' => 'доступов',
+            'протокол' => 'протоколов',
+            'источник' => 'источников',
+            'элемент' => 'элементов',
+            'объект' => 'объектов',
+            'процесс' => 'процессов',
+            // General rules for genitive plural - avoid double application
+            '([бвгджзйклмнпрстфхцчшщ])(?!ов)$' => '$1ов',
+            'ь$' => 'ей',
+        ],
     ];
     
     public const FEMININE = [
@@ -52,14 +64,27 @@ class NounPluralRules
             'ца'    => 'цы',
             'а' => 'ы',
             'я' => 'и',
-        ]
+        ],
+        'genitive' => [
+            // Genitive plural endings for feminine nouns
+            'а' => '',      // Most feminine nouns: страна -> стран
+            'я' => 'ь',     // тетя -> теть, but many exceptions
+            'ь' => 'ей',    // дочь -> дочерей
+        ],
     ];
     
     public const NEUTER = [
         'nominative' => [
             'мя' => 'мена',  // Special case for neuter nouns ending in "мя" - must come first
+            'ко' => 'ки',    // Special case for neuter nouns ending in "ко" (яблоко -> яблоки)
             'о' => 'а',
             'е' => 'я',
-        ]
+        ],
+        'genitive' => [
+            // Genitive plural endings for neuter nouns
+            'о' => '',       // окно -> окон
+            'е' => 'ей',     // море -> морей
+            'мя' => 'мён',   // время -> времён
+        ],
     ];
 }

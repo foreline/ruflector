@@ -1,0 +1,27 @@
+{
+  "genitive_patterns": {
+    "masculine_neuter_genitive_singular": [
+      "доступа",
+      "обращения", 
+      "влияния",
+      "изменения",
+      "статуса",
+      "протокола",
+      "источника",
+      "управления",
+      "контроля",
+      "процесса",
+      "элемента",
+      "объекта",
+      "проекта",
+      "документа",
+      "контракта",
+      "отчета",
+      "результата",
+      "материала",
+      "ресурса",
+      "сервиса"
+    ]
+  },
+  "description": "Common patterns for words in genitive case that help distinguish them from similar forms in other cases"
+}

@@ -9,6 +9,8 @@ use Ruflector\Exception\NotImplementedException;
 use Ruflector\Gender\Gender;
 use Ruflector\Gender\GenderDetector;
 use Ruflector\GrammaticalCase\GrammaticalCase;
+use Ruflector\GrammaticalCase\GrammaticalCaseDetector;
+use Ruflector\GrammaticalCase\GrammaticalCaseConverter;
 use Ruflector\Rules\PluralRules;
 use Ruflector\SpeechPart\SpeechPartDetector;
 use Ruflector\SpeechPart\InvariableWordDetector;
@@ -39,7 +41,7 @@ class Ruflector
     /**
      * Pluralizes a russian language word or phrase
      */
-    public function pluralize(string $text, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE, PluralizationMode $mode = PluralizationMode::ALL_WORDS): string
+    public function pluralize(string $text, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE, PluralizationMode $mode = PluralizationMode::MAIN_WORD_ONLY): string
     {
         try {
             $this->phraseGender = $this->detectPhraseGender($text);
@@ -85,7 +87,26 @@ class Ruflector
      */
     public function pluralizeWord(string $word, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE): string
     {
-        return $this->applyPluralRules($word);
+        return $this->applyPluralRules($word, $grammaticalCase);
+    }
+    
+    /**
+     * Pluralizes a word while preserving its grammatical case
+     */
+    private function pluralizeWordWithCaseAwareness(string $word): string
+    {
+        $detectedCase = GrammaticalCaseDetector::detect($word);
+        
+        // If it's genitive, try to convert genitive singular to genitive plural
+        if ($detectedCase === GrammaticalCase::GENITIVE) {
+            $genitivePlural = GrammaticalCaseConverter::genitivesSingularToPlural($word);
+            if ($genitivePlural !== null) {
+                return $genitivePlural;
+            }
+        }
+        
+        // Default: pluralize in the detected case
+        return $this->pluralizeWord($word, $detectedCase);
     }
     
     /**
@@ -138,7 +159,7 @@ class Ruflector
                     $pluralizedWords[] = $word;
                 } else {
                     try {
-                        $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
+                        $pluralizedWords[] = $this->pluralizeWordWithCaseAwareness($word);
                     } catch (Throwable) {
                         // If pluralization fails, keep the original word
                         $pluralizedWords[] = $word;
@@ -152,20 +173,8 @@ class Ruflector
         $mainNounIndex = $this->findMainNoun($words);
         
         if ($mainNounIndex === null) {
-            // No main noun found, fallback to safe pluralization with invariable word detection
-            $pluralizedWords = [];
-            foreach ($words as $word) {
-                if (InvariableWordDetector::shouldNotBePluralized($word)) {
-                    $pluralizedWords[] = $word;
-                } else {
-                    try {
-                        $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
-                    } catch (Throwable) {
-                        $pluralizedWords[] = $word;
-                    }
-                }
-            }
-            return implode(' ', $pluralizedWords);
+            // No main noun found, keep all words unchanged in MAIN_WORD_ONLY mode
+            return implode(' ', $words);
         }
         
         $pluralizedWords = [];
@@ -323,10 +332,11 @@ class Ruflector
     
     /**
      * @param string $word
+     * @param GrammaticalCase $grammaticalCase
      * @return string
      * @throws JsonException
      */
-    private function applyPluralRules(string $word): string
+    private function applyPluralRules(string $word, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE): string
     {
         $lowerWord = mb_strtolower($word);
     
@@ -357,7 +367,7 @@ class Ruflector
         // Handle nouns
         $rules = (new PluralRules())
             ->setGender($gender)
-            ->setGrammaticalCase(GrammaticalCase::NOMINATIVE)
+            ->setGrammaticalCase($grammaticalCase)
             ->setSpeechPart($speechPart)
             ->getRules()
         ;

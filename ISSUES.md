@@ -13,6 +13,26 @@
   - Например, "Птица с крыльями" должна становиться "Птицы с крыльями", а не "Птицы сы крыльями".
   - Fix implemented: Added comprehensive preposition detection through new `Preposition` class and `InvariableWordDetector`, enhanced `SpeechPartDetector` to identify prepositions, and modified pluralization logic to skip invariable words in both `MAIN_WORD_ONLY` and `ALL_WORDS` modes
 
+- [x] **Incorrect handling of some nouns**
+  - Some nouns are incorrectly pluralized
+  - For example, "протоколы доступа" should become "протоколы доступов" in plural, and not "протоколы доступы"
+  - For example, "яблоко на снегу" should become "яблоки на снегу" in plural, and not "яблока на снегу"
+  - Fix implemented: Added comprehensive grammatical case detection and preservation system with JSON-based reference data
+
+- [ ] **Replace word lists with algorithmic grammatical rules** (Priority: High)
+  - Current implementation uses extensive word lists in JSON files (e.g., `prepositional_patterns.json`, `genitive_patterns.json`) which is not scalable
+  - Problem: JSON files contain words that follow standard Russian grammatical patterns and should be handled algorithmically
+  - Examples of words that should be handled by rules, not lists:
+    - Prepositional case: `дом → доме`, `сад → саду`, `лес → лесу` (follow masculine noun patterns)
+    - Genitive case: Most masculine/neuter nouns ending in consonant → add 'а'/'я'
+  - Implementation needed:
+    - Create algorithmic case detection based on gender + ending patterns
+    - Use phonetic rules (hard/soft consonant patterns)
+    - Implement rule hierarchy: algorithmic detection first, then exception dictionaries
+    - Reduce JSON files to contain only true exceptions (irregular words, foreign loanwords, historical exceptions)
+  - Benefits: Better scalability, linguistic accuracy, reduced maintenance, smaller memory footprint
+  - Location: `src/GrammaticalCase/GrammaticalCaseDetector.php`, `src/reference/grammatical_cases/*.json`
+
 - [ ] **Inconsistent file loading in ALWAYS_PLURAL constant**
   - The `ALWAYS_PLURAL` constant is hardcoded in `Ruflector.php` with a `@fixme` comment to load from JSON file
   - Location: `src/Ruflector.php:25`

@@ -1,0 +1,27 @@
+{
+  "prepositional_patterns": {
+    "common_prepositional_words": [
+      "снегу",
+      "столе", 
+      "доме",
+      "саду",
+      "лесу",
+      "море",
+      "поле",
+      "небе",
+      "городе",
+      "селе",
+      "углу",
+      "краю",
+      "берегу",
+      "центре",
+      "конце",
+      "начале",
+      "времени",
+      "месте",
+      "пути",
+      "деле"
+    ]
+  },
+  "description": "Common words in prepositional case used to distinguish prepositional forms from other cases"
+}
