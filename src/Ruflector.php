@@ -25,7 +25,7 @@ class Ruflector
     // @fixme load from /src/reference/nouns/always_plural_nouns.json file
     private const ALWAYS_PLURAL = [
         'обои', 'бусы', 'весы',
-        // Add more always-plural words here
+        // @todo Add more always-plural words here
     ];
     
     /** @var Gender Phrase gender based on noun in phrase */
@@ -46,7 +46,11 @@ class Ruflector
      * @param PluralizationMode $mode
      * @return string
      */
-    public function pluralize(string $text, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE, PluralizationMode $mode = PluralizationMode::MAIN_WORD_ONLY): string
+    public function pluralize(
+        string $text,
+        GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE,
+        PluralizationMode $mode = PluralizationMode::MAIN_WORD_ONLY
+    ): string
     {
         try {
             $this->phraseGender = $this->detectPhraseGender($text);
@@ -160,7 +164,11 @@ class Ruflector
      * @param PluralizationMode $mode
      * @return string
      */
-    private function pluralizeCompoundExpression(array $words, GrammaticalCase $grammaticalCase, PluralizationMode $mode): string
+    private function pluralizeCompoundExpression(
+        array $words,
+        GrammaticalCase $grammaticalCase,
+        PluralizationMode $mode
+    ): string
     {
         if ($mode === PluralizationMode::ALL_WORDS) {
             // Pluralize all words, but skip invariable words (like prepositions)
@@ -200,7 +208,13 @@ class Ruflector
                 }
             } else {
                 // Check if this word should be pluralized based on its relationship to the main noun
-                $pluralizedWords[] = $this->handleDependentWord($word, $index, $mainNounIndex, $words, $grammaticalCase);
+                $pluralizedWords[] = $this->handleDependentWord(
+                    $word,
+                    $index,
+                    $mainNounIndex,
+                    $words,
+                    $grammaticalCase
+                );
             }
         }
         
@@ -217,7 +231,13 @@ class Ruflector
      * @param GrammaticalCase $grammaticalCase
      * @return string
      */
-    private function handleDependentWord(string $word, int $currentIndex, int $mainNounIndex, array $words, GrammaticalCase $grammaticalCase): string
+    private function handleDependentWord(
+        string $word,
+        int $currentIndex,
+        int $mainNounIndex,
+        array $words,
+        GrammaticalCase $grammaticalCase
+    ): string
     {
         // First check if the word should not be pluralized at all (invariable words)
         if (InvariableWordDetector::shouldNotBePluralized($word)) {
@@ -228,13 +248,19 @@ class Ruflector
             $speechPart = SpeechPartDetector::detect(mb_strtolower($word));
             
             // If it's an adjective that modifies the main noun, pluralize it
-            if ($speechPart->isAdjective() && $this->isAdjectiveModifyingNoun($currentIndex, $mainNounIndex)) {
+            if (
+                $speechPart->isAdjective()
+                && $this->isAdjectiveModifyingNoun($currentIndex, $mainNounIndex)
+            ) {
                 return $this->pluralizeWord($word, $grammaticalCase);
             }
             
             // For dependent nouns in genitive case constructions, keep them unchanged
             // Examples: "протокол доступа" -> "протоколы доступа" (доступа stays unchanged)
-            if ($speechPart->isNoun() && $this->isDependentNounInGenitive($currentIndex, $mainNounIndex, $words)) {
+            if (
+                $speechPart->isNoun()
+                && $this->isDependentNounInGenitive($currentIndex, $mainNounIndex, $words)
+            ) {
                 return $word;
             }
             
@@ -373,7 +399,10 @@ class Ruflector
      * @return string
      * @throws JsonException
      */
-    private function applyPluralRules(string $word, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE): string
+    private function applyPluralRules(
+        string $word,
+        GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE
+    ): string
     {
         $lowerWord = mb_strtolower($word);
     
