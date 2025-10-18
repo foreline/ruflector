@@ -40,12 +40,17 @@ class Ruflector
     
     /**
      * Pluralizes a russian language word or phrase
+     *
+     * @param string $text
+     * @param GrammaticalCase $grammaticalCase
+     * @param PluralizationMode $mode
+     * @return string
      */
     public function pluralize(string $text, GrammaticalCase $grammaticalCase = GrammaticalCase::NOMINATIVE, PluralizationMode $mode = PluralizationMode::MAIN_WORD_ONLY): string
     {
         try {
             $this->phraseGender = $this->detectPhraseGender($text);
-        } catch (Throwable $e) {
+        } catch ( Throwable $e ) {
             // If phrase gender detection fails, default to masculine
             $this->phraseGender = Gender::MASCULINE;
         }
@@ -53,7 +58,7 @@ class Ruflector
         $words = explode(' ', $text);
         
         // If it's a single word, pluralize normally
-        if (count($words) === 1) {
+        if ( 1 === count($words) ) {
             try {
                 return $this->pluralizeWord($words[0], $grammaticalCase);
             } catch (Throwable) {
@@ -80,6 +85,7 @@ class Ruflector
     
     /**
      * Pluralizes russian language single word
+     *
      * @param string $word
      * @param GrammaticalCase $grammaticalCase
      * @return string
@@ -92,6 +98,10 @@ class Ruflector
     
     /**
      * Pluralizes a word while preserving its grammatical case
+     *
+     * @param string $word
+     * @return string
+     * @throws JsonException
      */
     private function pluralizeWordWithCaseAwareness(string $word): string
     {
@@ -110,13 +120,15 @@ class Ruflector
     }
     
     /**
+     * Detects phrase gender by analyzing its main noun
+     *
      * @param string $phrase
      * @return Gender
      * @throws NotImplementedException
      */
     public function detectPhraseGender(string $phrase): Gender
     {
-        if (empty($phrase)) {
+        if ( empty($phrase) ) {
             throw new ValueError('Empty phrase');
         }
     
@@ -236,6 +248,10 @@ class Ruflector
     
     /**
      * Checks if an adjective is modifying a noun
+     *
+     * @param int $adjectiveIndex
+     * @param int $nounIndex
+     * @return bool
      */
     private function isAdjectiveModifyingNoun(int $adjectiveIndex, int $nounIndex): bool
     {
@@ -245,18 +261,24 @@ class Ruflector
     
     /**
      * Checks if a noun is in a dependent genitive case construction
+     *
+     * @param int $currentIndex
+     * @param int $mainNounIndex
+     * @param array $words
+     * @return bool
      */
     private function isDependentNounInGenitive(int $currentIndex, int $mainNounIndex, array $words): bool
     {
         // In Russian, genitive constructions typically have the dependent noun after the main noun
         // Examples: "протокол доступа", "источник обращения"
-        if ($currentIndex <= $mainNounIndex) {
+        if ( $currentIndex <= $mainNounIndex ) {
             return false;
         }
         
         $word = mb_strtolower($words[$currentIndex]);
         
         // Special cases for words that are commonly in genitive in compound expressions
+        // @fixme load from reference file
         $genitiveWords = [
             'доступа', 'обращения', 'влияния', 'изменения', 'статуса', 'протокола',
             'источника', 'степени', 'запроса', 'изменение'
@@ -267,16 +289,24 @@ class Ruflector
         }
         
         // Check for typical genitive endings for masculine/neuter nouns
-        if (mb_substr($word, -1) === 'а' || mb_substr($word, -1) === 'я') {
+        // @fixme extract from Ruflector class into a separate utility
+        if (
+            'а' === mb_substr($word, -1)
+            || 'я' === mb_substr($word, -1)
+        ) {
             return true;
         }
         
         // Check for genitive endings for feminine nouns
-        if (mb_substr($word, -1) === 'ы' || mb_substr($word, -1) === 'и') {
+        // @fixme extract from Ruflector class into a separate utility
+        if (
+            'ы' === mb_substr($word, -1)
+            || 'и' === mb_substr($word, -1)
+        ) {
             // But make sure it's not a nominative plural that looks like genitive
             // This is a simplified check - in a real implementation, we'd need more sophisticated logic
             $penultimate = mb_strlen($word) > 1 ? mb_substr($word, -2, 1) : '';
-            if (in_array($penultimate, ['н', 'т', 'к', 'г', 'х', 'ж', 'ч', 'ш', 'щ'])) {
+            if ( in_array($penultimate, ['н', 'т', 'к', 'г', 'х', 'ж', 'ч', 'ш', 'щ']) ) {
                 return true;
             }
         }
@@ -285,14 +315,16 @@ class Ruflector
     }
     
     /**
-     * @param array $words
+     * Detects the main noun in a compound expression
+     *
+     * @param string[] $words
      * @return int|null
      */
     private function findMainNoun(array $words): ?int
     {
         // In Russian compound expressions, the main noun is typically the first noun
         // Examples: "протокол доступа" (main: протокол), "источник обращения" (main: источник)
-        for ($i = 0; $i < count($words); $i++) {
+        for ( $i = 0; $i < count($words); $i++ ) {
             try {
                 $speechPart = SpeechPartDetector::detect($words[$i]);
                 
@@ -311,6 +343,9 @@ class Ruflector
     
     /**
      * Singularizes a Russian word or phrase
+     *
+     * @param string $text
+     * @return string
      */
     public function singularize(string $text): string
     {
@@ -331,6 +366,8 @@ class Ruflector
     }
     
     /**
+     * Applies pluralization rules to a single word
+     *
      * @param string $word
      * @param GrammaticalCase $grammaticalCase
      * @return string
@@ -381,6 +418,9 @@ class Ruflector
     
     /**
      * Pluralizes adjectives based on their endings
+     *
+     * @param string $adjective
+     * @return string
      */
     private function pluralizeAdjective(string $adjective): string
     {
@@ -402,8 +442,8 @@ class Ruflector
             'ее' => 'ие',
         ];
         
-        foreach ($rules as $singular => $plural) {
-            if (mb_substr($lowerAdjective, -mb_strlen($singular)) === $singular) {
+        foreach ( $rules as $singular => $plural ) {
+            if ( mb_substr($lowerAdjective, -mb_strlen($singular)) === $singular ) {
                 $stem = mb_substr($adjective, 0, -mb_strlen($singular));
                 $result = $stem . $plural;
                 return $this->preserveCase($adjective, $result);
@@ -414,6 +454,8 @@ class Ruflector
     }
     
     /**
+     * Applies singularization rules to a single word
+     *
      * @param string $word
      * @return string
      */
