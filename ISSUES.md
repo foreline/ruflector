@@ -20,7 +20,7 @@
   - Fix implemented: Added comprehensive grammatical case detection and preservation system with JSON-based reference data
 
 - [ ] **Replace word lists with algorithmic grammatical rules** (Priority: High)
-  - Current implementation uses extensive word lists in JSON files (e.g., `prepositional_patterns.json`, `genitive_patterns.json`) which is not scalable
+  - Current implementation uses extensive word lists in JSON5 files (e.g., `prepositional_patterns.json5`, `genitive_patterns.json5`) which is not scalable
   - Problem: JSON files contain words that follow standard Russian grammatical patterns and should be handled algorithmically
   - Examples of words that should be handled by rules, not lists:
     - Prepositional case: `дом → доме`, `сад → саду`, `лес → лесу` (follow masculine noun patterns)
@@ -31,12 +31,12 @@
     - Implement rule hierarchy: algorithmic detection first, then exception dictionaries
     - Reduce JSON files to contain only true exceptions (irregular words, foreign loanwords, historical exceptions)
   - Benefits: Better scalability, linguistic accuracy, reduced maintenance, smaller memory footprint
-  - Location: `src/GrammaticalCase/GrammaticalCaseDetector.php`, `src/reference/grammatical_cases/*.json`
+  - Location: `src/GrammaticalCase/GrammaticalCaseDetector.php`, `src/reference/grammatical_cases/*.json5`
 
 - [ ] **Inconsistent file loading in ALWAYS_PLURAL constant**
-  - The `ALWAYS_PLURAL` constant is hardcoded in `Ruflector.php` with a `@fixme` comment to load from JSON file
+  - The `ALWAYS_PLURAL` constant is hardcoded in `Ruflector.php` with a `@fixme` comment to load from JSON5 file
   - Location: `src/Ruflector.php:25`
-  - Fix needed: Load data from `src/reference/nouns/always_plural_nouns.json` file
+  - Fix needed: Load data from `src/reference/nouns/always_plural_nouns.json5` file
 
 - [ ] **Missing error handling for file operations**
   - `isAlwaysSingularNoun()` and `getSpecial()` methods don't handle file read errors properly
