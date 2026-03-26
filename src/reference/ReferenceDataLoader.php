@@ -6,17 +6,17 @@ namespace Ruflector\Reference;
 use JsonException;
 
 /**
- * Utility class for loading and caching JSON reference data
+ * Utility class for loading and caching JSON5 reference data
  */
 class ReferenceDataLoader
 {
     private static array $cache = [];
     
     /**
-     * Loads JSON data from a reference file with caching
+     * Loads JSON5 data from a reference file with caching
      * 
      * @param string $relativePath Path relative to src/reference/ directory
-     * @return array The decoded JSON data
+     * @return array The decoded data
      * @throws JsonException If the file cannot be read or decoded
      */
     public static function load(string $relativePath): array
@@ -37,7 +37,7 @@ class ReferenceDataLoader
             throw new JsonException("Could not read reference file: {$relativePath}");
         }
         
-        $data = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        $data = \json5_decode($content, true, 512);
         
         // Cache the loaded data
         self::$cache[$relativePath] = $data;
@@ -50,7 +50,7 @@ class ReferenceDataLoader
      */
     public static function getGenitivePatterns(): array
     {
-        $data = self::load('grammatical_cases/genitive_patterns.json');
+        $data = self::load('grammatical_cases/genitive_patterns.json5');
         return $data['genitive_patterns'] ?? [];
     }
     
@@ -59,7 +59,7 @@ class ReferenceDataLoader
      */
     public static function getPrepositionalPatterns(): array
     {
-        $data = self::load('grammatical_cases/prepositional_patterns.json');
+        $data = self::load('grammatical_cases/prepositional_patterns.json5');
         return $data['prepositional_patterns'] ?? [];
     }
     
@@ -68,7 +68,7 @@ class ReferenceDataLoader
      */
     public static function getGenitiveConversions(): array
     {
-        $data = self::load('grammatical_cases/genitive_conversions.json');
+        $data = self::load('grammatical_cases/genitive_conversions.json5');
         return $data['genitive_conversions'] ?? [];
     }
     

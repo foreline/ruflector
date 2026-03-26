@@ -20,7 +20,8 @@
       "результата": "результатов",
       "материала": "материалов",
       "ресурса": "ресурсов",
-      "сервиса": "сервисов"
+      "сервиса": "сервисов",
+      "статьи": "статей"
     }
   },
   "description": "Direct mappings for converting genitive singular forms to genitive plural forms"
