@@ -22,7 +22,8 @@
         "phpstan/phpstan": "^2.1"
     },
     "require": {
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "colinodell/json5": "^3.0"
     },
     "scripts": {
         "phpstan": "vendor/bin/phpstan analyse -c phpstan.neon"
