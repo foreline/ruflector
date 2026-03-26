@@ -10,7 +10,7 @@ use Ruflector\GrammaticalCase\GrammaticalCaseConverter;
 use JsonException;
 
 /**
- * Tests for the JSON-based reference data system
+ * Tests for the JSON5-based reference data system
  */
 class ReferenceDataTest extends TestCase
 {

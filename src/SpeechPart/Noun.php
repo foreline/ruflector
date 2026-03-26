@@ -42,12 +42,12 @@ class Noun
         'ть$',     // Feminine ть-ending nouns
     ];
     
-    // @fixme get from /src/reference/nouns/special_masculine_words.json5 file
+    // @fixme load from /src/reference/nouns/special_masculine_words.json5 file
     public const SPECIAL_MASCULINE_WORDS = [
         'дедушка', // grandfather
         'мужчина', // man
         'дядя',    // uncle
-        'папа'     // dad
+        'папа',    // dad
     ];
     
     /**

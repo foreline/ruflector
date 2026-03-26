@@ -82,12 +82,12 @@ class Preposition
     }
 
     /**
-     * Load prepositions from a JSON file
+     * Load prepositions from a JSON5 file
      * This method allows for dynamic loading of preposition data
      *
-     * @param string $filePath Path to the JSON file containing prepositions
+     * @param string $filePath Path to the JSON5 file containing prepositions
      * @return void
-     * @throws JsonException|Exception If file cannot be read or JSON is invalid
+     * @throws JsonException|Exception If file cannot be read or JSON5 is invalid
      */
     public static function loadFromFile(string $filePath): void
     {
@@ -100,7 +100,7 @@ class Preposition
             throw new Exception("Cannot read preposition file: $filePath");
         }
 
-        $data = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        $data = \json5_decode($content, true, 512);
         
         if (!is_array($data)) {
             throw new Exception("Preposition file must contain an array: $filePath");

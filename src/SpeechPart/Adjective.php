@@ -13,6 +13,8 @@ class Adjective
         'ая$', // Feminine adjectives
         'ое$', // Neuter adjectives
         'ий$', // Masculine possessive adjectives
+        'ые$', // Plural adjectives (nominative)
+        'ее$', // Neuter adjectives (soft, e.g. рабочее)
     ];
     
     private const MASCULINE_ENDINGS = [
@@ -26,6 +28,11 @@ class Adjective
     
     private const NEUTER_ENDINGS = [
         'ое$',
+        'ее$',
+    ];
+    
+    private const PLURAL_ENDINGS = [
+        'ые$',
     ];
     
     /**
@@ -36,7 +43,12 @@ class Adjective
     {
         // @todo check for special words
         
-        $patterns = array_merge(self::MASCULINE_ENDINGS, self::FEMININE_ENDINGS, self::NEUTER_ENDINGS);
+        $patterns = array_merge(
+            self::MASCULINE_ENDINGS,
+            self::FEMININE_ENDINGS,
+            self::NEUTER_ENDINGS,
+            self::PLURAL_ENDINGS
+        );
         
         foreach ( $patterns as $pattern ) {
             if ( preg_match("/$pattern/", $word) ) {
