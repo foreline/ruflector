@@ -27,11 +27,13 @@ class NounPluralRules
             'ш' => 'ши',
             'щ' => 'щи',
             'ц' => 'цы',
+            // Words ending in 'й' take 'и' instead of 'ы'
+            'й' => 'и',
             // Special handling for foreign words ending in 'с'
             'ус' => 'усы',
             'ос' => 'осы',
             // General rule for most consonant endings (must come after specific ones)
-            '([бвгджзйклмнпрстфхцчшщ])$' => '$1ы',
+            '([бвгджзклмнпрстфхцчшщ])$' => '$1ы',
         ],
         'genitive' => [
             // Genitive plural endings for masculine nouns

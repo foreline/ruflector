@@ -34,7 +34,21 @@ class SpeechPartDetector
             return SpeechPart::PREPOSITION;
         }
         
+        // Special handling for words ending in "-ой": could be masculine adjective or noun
+        // Check for adjective morphology based on stem patterns (e.g. типовой, геоинформационной)
+        if ( mb_substr($originalWord, -2) === 'ой' && mb_strlen($originalWord) >= 6 ) {
+            $stem = mb_substr($originalWord, 0, -2);
+            if ( preg_match('/(ов|н|ск|чн|жн|шн|щн|тн)$/u', $stem) ) {
+                return SpeechPart::ADJECTIVE;
+            }
+        }
+        
         if ( Adjective::isAdjective($baseForm) ) {
+            return SpeechPart::ADJECTIVE;
+        }
+        
+        // Check adjective patterns on the original word (before base form stripping)
+        if ( Adjective::isAdjective($originalWord) ) {
             return SpeechPart::ADJECTIVE;
         }
         

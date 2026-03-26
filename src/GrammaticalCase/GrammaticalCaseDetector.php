@@ -88,8 +88,12 @@ class GrammaticalCaseDetector
      */
     private static function isLikelyGenitiveFeminine(string $word): bool
     {
-        // This is more complex - for now, assume it's nominative plural
-        // unless we have specific evidence it's genitive
+        // Words ending in 'ьи' are typically genitive singular of '-ья' feminine nouns
+        // e.g. статьи (статья), семьи (семья)
+        if ( mb_substr($word, -2) === 'ьи' ) {
+            return true;
+        }
+
         return false;
     }
     

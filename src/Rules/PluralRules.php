@@ -12,9 +12,9 @@ use Ruflector\SpeechPart\SpeechPart;
  */
 class PluralRules
 {
-    private readonly Gender $gender;
-    private readonly GrammaticalCase $grammaticalCase;
-    private readonly SpeechPart $speechPart;
+    private Gender $gender;
+    private GrammaticalCase $grammaticalCase;
+    private SpeechPart $speechPart;
     
     /**
      * @param Gender $gender

@@ -22,7 +22,7 @@ use ValueError;
  */
 class Ruflector
 {
-    // @fixme load from /src/reference/nouns/always_plural_nouns.json file
+    // @fixme load from /src/reference/nouns/always_plural_nouns.json5 file
     private const ALWAYS_PLURAL = [
         'обои', 'бусы', 'весы',
         // @todo Add more always-plural words here
@@ -171,15 +171,22 @@ class Ruflector
     ): string
     {
         if ($mode === PluralizationMode::ALL_WORDS) {
-            // Pluralize all words, but skip invariable words (like prepositions)
+            $mainNounIndex = $this->findMainNoun($words);
             $pluralizedWords = [];
-            foreach ($words as $word) {
+            foreach ($words as $index => $word) {
                 if (InvariableWordDetector::shouldNotBePluralized($word)) {
                     // Keep invariable words unchanged
                     $pluralizedWords[] = $word;
+                } elseif ($mainNounIndex !== null && $index > $mainNounIndex) {
+                    // Words after main noun: likely in genitive construction
+                    try {
+                        $pluralizedWords[] = $this->pluralizeDependentWordInGenitive($word);
+                    } catch (Throwable) {
+                        $pluralizedWords[] = $word;
+                    }
                 } else {
                     try {
-                        $pluralizedWords[] = $this->pluralizeWordWithCaseAwareness($word);
+                        $pluralizedWords[] = $this->pluralizeWord($word, $grammaticalCase);
                     } catch (Throwable) {
                         // If pluralization fails, keep the original word
                         $pluralizedWords[] = $word;
@@ -563,6 +570,63 @@ class Ruflector
     }
     
     /**
+     * Pluralizes a dependent word that is likely in genitive case
+     *
+     * @param string $word
+     * @return string
+     */
+    private function pluralizeDependentWordInGenitive(string $word): string
+    {
+        $lowerWord = mb_strtolower($word);
+        
+        // If already in genitive plural form, keep unchanged
+        if ( $this->isAlreadyGenitivePlural($lowerWord) ) {
+            return $word;
+        }
+        
+        // Try direct genitive singular → plural conversion from reference data
+        $converted = GrammaticalCaseConverter::genitivesSingularToPlural($lowerWord);
+        if ( $converted !== null ) {
+            return $this->preserveCase($word, $converted);
+        }
+        
+        // Handle adjective genitive forms: -ой → -ых, -ей → -их
+        $lastTwo = mb_substr($lowerWord, -2);
+        if ( $lastTwo === 'ой' || $lastTwo === 'ей' ) {
+            try {
+                $speechPart = SpeechPartDetector::detect($lowerWord);
+                if ( $speechPart->isAdjective() ) {
+                    $stem = mb_substr($word, 0, -2);
+                    $suffix = ($lastTwo === 'ой') ? 'ых' : 'их';
+                    return $this->preserveCase($word, $stem . $suffix);
+                }
+            } catch (Throwable) {
+            }
+        }
+        
+        // Handle feminine nouns ending in "ы" (genitive singular of "-а" nouns)
+        if ( mb_substr($lowerWord, -1) === 'ы' ) {
+            $stem = mb_substr($word, 0, -1);
+            return $this->preserveCase($word, $stem);
+        }
+        
+        // Fall back to case-aware pluralization
+        return $this->pluralizeWordWithCaseAwareness($word);
+    }
+    
+    /**
+     * Checks if a word is already in genitive plural form
+     *
+     * @param string $word
+     * @return bool
+     */
+    private function isAlreadyGenitivePlural(string $word): bool
+    {
+        $lastTwo = mb_substr($word, -2);
+        return in_array($lastTwo, ['ов', 'ев', 'ей', 'их', 'ых'], true);
+    }
+    
+    /**
      * @param string $original
      * @param string $modified
      * @return string
@@ -595,13 +659,13 @@ class Ruflector
     private function isAlwaysSingularNoun(string $word): bool
     {
         $lowerWord = mb_strtolower($word);
-        $file = __DIR__ . '/reference/nouns/always_singular_nouns.json';
+        $file = __DIR__ . '/reference/nouns/always_singular_nouns.json5';
         
         if ( !$content = file_get_contents($file) ) {
             return false;
         }
         
-        $alwaysSingularNouns = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        $alwaysSingularNouns = \json5_decode($content, true, 512);
         
         if ( in_array($lowerWord, $alwaysSingularNouns, true ) ) {
             return true;
@@ -618,13 +682,13 @@ class Ruflector
     private function getSpecial(string $word): bool|string
     {
         $lowerWord = mb_strtolower($word);
-        $file = __DIR__ . '/reference/nouns/special_masculine_words.json';
+        $file = __DIR__ . '/reference/nouns/special_masculine_plural_forms.json5';
     
         if ( !$content = file_get_contents($file) ) {
             return false;
         }
     
-        $specialMasculineWords = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+        $specialMasculineWords = \json5_decode($content, true, 512);
     
         if ( array_key_exists($lowerWord, $specialMasculineWords) ) {
             return $specialMasculineWords[$lowerWord];

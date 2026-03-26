@@ -18,19 +18,21 @@ class AdjectiveGenderDetector extends GenderDetector
     {
         self::validateInput($word);
     
-        // Remove last two letters for adjective analysis
-        $stem = substr($word, 0, -2);
+        $lowerWord = mb_strtolower($word);
     
-        // Apply gender-specific endings
-        switch ( $nounGender ) {
-            case Gender::MASCULINE->value:
-                return Gender::MASCULINE;
-            case Gender::FEMININE->value:
-                return Gender::FEMININE;
-            case Gender::NEUTER->value:
-                return Gender::NEUTER;
+        // Detect gender based on adjective endings
+        if ( preg_match('/(ый|ий|ой)$/u', $lowerWord) ) {
+            return Gender::MASCULINE;
         }
     
-        throw new ValueError("Invalid noun gender specified");
+        if ( preg_match('/(ая|яя)$/u', $lowerWord) ) {
+            return Gender::FEMININE;
+        }
+    
+        if ( preg_match('/(ое|ее)$/u', $lowerWord) ) {
+            return Gender::NEUTER;
+        }
+    
+        throw new ValueError("Unable to determine gender for adjective: $word");
     }
 }
