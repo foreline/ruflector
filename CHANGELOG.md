@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-03-26
+
 ### Added
 - Support for dependent word pluralization in genitive case, enabling correct pluralization of complex noun phrases with adjectives and dependent words
 - Documentation for quantification feature proposals and architectural decisions
