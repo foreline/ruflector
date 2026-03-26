@@ -7,5 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Support for dependent word pluralization in genitive case, enabling correct pluralization of complex noun phrases with adjectives and dependent words
+- Documentation for quantification feature proposals and architectural decisions
+- JSON5 support for reference data files, allowing comments and better maintainability
+
 ### Changed
-- GitHub Copilot infrastructure: added specialized agents (linguist, reviewer, test-writer), skills for development workflows, and instruction files for domain-specific guidance.
+- Migrated all reference data files from JSON to JSON5 format for improved readability and support for comments
+- GitHub Copilot infrastructure: added specialized agents (linguist, reviewer, test-writer), skills for development workflows, and instruction files for domain-specific guidance
+- Upgraded PHPStan static analysis level from 1 to 2 for stricter type checking
