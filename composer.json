@@ -26,6 +26,7 @@
         "colinodell/json5": "^3.0"
     },
     "scripts": {
-        "phpstan": "vendor/bin/phpstan analyse -c phpstan.neon"
+        "phpstan": "vendor/bin/phpstan analyse -c phpstan.neon",
+        "test": "vendor/bin/phpunit"
     }
 }
