@@ -9,7 +9,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Ruflector\\": "src/"
+            "Ruflector\\": "src/",
+            "Ruflector\\Reference\\": "src/reference/"
         }
     },
     "autoload-dev": {

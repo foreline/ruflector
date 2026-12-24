@@ -42,7 +42,7 @@ class Noun
         'ть$',     // Feminine ть-ending nouns
     ];
     
-    // @fixme load from /src/reference/nouns/special_masculine_words.json5 file
+    /** Legacy list retained for compatibility. Gender detection uses special_masculine_words.json5. */
     public const SPECIAL_MASCULINE_WORDS = [
         'дедушка', // grandfather
         'мужчина', // man

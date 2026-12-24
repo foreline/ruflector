@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Ruflector::quantify()` selects the noun or phrase form for an integer count, including zero and negative numbers.
+
+### Fixed
+- Genitive pluralization applies a single ending and skips nominative overrides, producing `элементов` and `городов`.
+
 ## [0.1.0] - 2026-03-26
 
 ### Added

@@ -3,14 +3,78 @@ declare(strict_types=1);
 
 namespace Ruflector\GrammaticalCase;
 
-use Ruflector\Reference\ReferenceDataLoader;
 use JsonException;
+use Ruflector\Gender\Gender;
+use Ruflector\Quantification\QuantificationForm;
+use Ruflector\Reference\ReferenceDataLoader;
+use Ruflector\Rules\NounPluralRules;
+use Ruflector\Rules\NounSingularRules;
 
 /**
  * Converts words between different grammatical cases
  */
 class GrammaticalCaseConverter
 {
+    /**
+     * @param string $word Nominative singular noun.
+     * @param Gender $gender
+     * @return string
+     * @throws JsonException
+     */
+    public static function nominativeToGenitiveSingular(string $word, Gender $gender): string
+    {
+        return self::toGenitive($word, $gender, QuantificationForm::GENITIVE_SINGULAR);
+    }
+
+    /**
+     * @param string $word Nominative singular noun.
+     * @param Gender $gender
+     * @return string
+     * @throws JsonException
+     */
+    public static function nominativeToGenitivePlural(string $word, Gender $gender): string
+    {
+        return self::toGenitive($word, $gender, QuantificationForm::GENITIVE_PLURAL);
+    }
+
+    private static function toGenitive(string $word, Gender $gender, QuantificationForm $form): string
+    {
+        $lower = mb_strtolower($word);
+        if ( ReferenceDataLoader::isInvariableNoun($lower) ) {
+            return $word;
+        }
+
+        $exceptions = ReferenceDataLoader::load('nouns/quantification_exceptions.json5');
+        if ( isset($exceptions[$form->value][$lower]) ) {
+            return self::preserveCase($word, $exceptions[$form->value][$lower]);
+        }
+
+        $plural = $form === QuantificationForm::GENITIVE_PLURAL;
+        if ( $plural && in_array($lower, ReferenceDataLoader::load('nouns/zero_genitive_plural.json5'), true) ) {
+            return $word;
+        }
+
+        // Masculine nouns in -а/-я (папа, мужчина) follow the first declension.
+        if ( $gender->isMasculine() && preg_match('/[ая]$/u', $lower) ) {
+            $gender = Gender::FEMININE;
+        }
+        $rules = match ( $gender ) {
+            Gender::MASCULINE => $plural ? NounPluralRules::MASCULINE : NounSingularRules::MASCULINE,
+            Gender::FEMININE => $plural ? NounPluralRules::FEMININE : NounSingularRules::FEMININE,
+            Gender::NEUTER => $plural ? NounPluralRules::NEUTER : NounSingularRules::NEUTER,
+        };
+
+        // Only the original ending participates in rule selection.
+        foreach ( $rules['genitive'] as $pattern => $replacement ) {
+            $result = preg_replace("/$pattern$/u", $replacement, $lower, 1, $count);
+            if ( $count > 0 ) {
+                return self::preserveCase($word, $result);
+            }
+        }
+
+        return $word;
+    }
+
     /**
      * Converts genitive singular to genitive plural for common words
      */

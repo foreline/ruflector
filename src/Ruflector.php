@@ -8,10 +8,16 @@ use JsonException;
 use Ruflector\Exception\NotImplementedException;
 use Ruflector\Gender\Gender;
 use Ruflector\Gender\GenderDetector;
+use Ruflector\Gender\NounGenderDetector;
 use Ruflector\GrammaticalCase\GrammaticalCase;
 use Ruflector\GrammaticalCase\GrammaticalCaseDetector;
 use Ruflector\GrammaticalCase\GrammaticalCaseConverter;
+use Ruflector\Quantification\QuantificationForm;
+use Ruflector\Quantification\QuantificationFormResolver;
+use Ruflector\Reference\ReferenceDataLoader;
 use Ruflector\Rules\PluralRules;
+use Ruflector\SpeechPart\Adjective;
+use Ruflector\SpeechPart\Preposition;
 use Ruflector\SpeechPart\SpeechPartDetector;
 use Ruflector\SpeechPart\InvariableWordDetector;
 use Throwable;
@@ -38,6 +44,67 @@ class Ruflector
     {
     }
     
+    /**
+     * Inflects a nominative singular noun or phrase for an integer count.
+     *
+     * @param int $number
+     * @param string $nominativeSingular
+     * @return string Inflected text without the number.
+     * @throws JsonException
+     */
+    public function quantify(int $number, string $nominativeSingular): string
+    {
+        $form = QuantificationFormResolver::resolve($number);
+        if ( $form === QuantificationForm::NOMINATIVE_SINGULAR ) {
+            return $nominativeSingular;
+        }
+
+        // Keep separators and leave everything after the head noun untouched.
+        $parts = preg_split('/(\s+)/u', $nominativeSingular, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $adjectives = [];
+        foreach ( $parts as $index => $word ) {
+            if ( !preg_match('/^[а-яё-]+$/iu', $word) || Preposition::isPreposition($word) ) {
+                continue;
+            }
+
+            $lower = mb_strtolower($word);
+            if ( Adjective::isAdjective($lower) && ($parts[$index + 2] ?? '') !== '' ) {
+                $adjectives[] = $index;
+                continue;
+            }
+
+            try {
+                $gender = ReferenceDataLoader::isInvariableNoun($lower) ? null : NounGenderDetector::detect($lower);
+            } catch ( ValueError ) {
+                return $nominativeSingular;
+            }
+
+            if ( $gender !== null ) {
+                $parts[$index] = $form === QuantificationForm::GENITIVE_SINGULAR
+                    ? GrammaticalCaseConverter::nominativeToGenitiveSingular($word, $gender)
+                    : GrammaticalCaseConverter::nominativeToGenitivePlural($word, $gender);
+            }
+
+            $nominative = $form === QuantificationForm::GENITIVE_SINGULAR && $gender === Gender::FEMININE;
+            foreach ( $adjectives as $position ) {
+                $parts[$position] = $this->quantifyAdjective($parts[$position], $nominative);
+            }
+            break;
+        }
+
+        return implode('', $parts);
+    }
+
+    private function quantifyAdjective(string $word, bool $nominative): string
+    {
+        $stem = mb_substr($word, 0, -2);
+        // After velars and sibilants use и even for hard endings (большое → больших).
+        $soft = preg_match('/(ий|яя|ее)$/iu', $word) || preg_match('/[гкхжчшщ]$/iu', $stem);
+        $ending = $soft ? ($nominative ? 'ие' : 'их') : ($nominative ? 'ые' : 'ых');
+
+        return $this->preserveCase($word, $stem . $ending);
+    }
+
     /**
      * Pluralizes a russian language word or phrase
      *
@@ -433,6 +500,10 @@ class Ruflector
             return $word; // Always singular nouns
         }
         
+        if ( $grammaticalCase->isGenitive() ) {
+            return GrammaticalCaseConverter::nominativeToGenitivePlural($word, $gender);
+        }
+
         if ( $special = $this->getSpecial($word) ) {
             return $special;
         }
@@ -446,7 +517,10 @@ class Ruflector
         ;
     
         foreach ( $rules as $search => $replace ) {
-            $word = preg_replace("/$search$/", $replace, $word);
+            $result = preg_replace("/$search$/u", $replace, $word, 1, $count);
+            if ( $count > 0 ) {
+                return $result;
+            }
         }
     
         return $word;

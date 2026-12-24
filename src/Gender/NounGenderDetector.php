@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Ruflector\Gender;
 
 use Ruflector\SpeechPart\Noun;
+use Ruflector\Reference\ReferenceDataLoader;
 use ValueError;
 
 /**
@@ -14,13 +15,18 @@ class NounGenderDetector extends GenderDetector
     /**
      * @param string $word
      * @return Gender
+     * @throws \JsonException
      */
     public static function detect(string $word): Gender
     {
         self::validateInput($word);
     
-        // Check special cases first
-        if ( in_array(strtolower($word), Noun::SPECIAL_MASCULINE_WORDS) ) {
+        // Названия лиц по действию (учитель, пользователь).
+        if ( preg_match('/[аиыя]тель$/iu', $word) ) {
+            return Gender::MASCULINE;
+        }
+        if ( preg_match('/[аяь]$/iu', $word) &&
+            in_array(mb_strtolower($word), ReferenceDataLoader::load('nouns/special_masculine_words.json5'), true) ) {
             return Gender::MASCULINE;
         }
     

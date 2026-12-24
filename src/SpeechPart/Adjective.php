@@ -8,22 +8,28 @@ namespace Ruflector\SpeechPart;
  */
 class Adjective
 {
+    // Nouns such as комментарий and сценарий retain their dependent words.
+    private const SOFT_MASCULINE_ENDING = '(?<![ао]р)ий$';
+
     public const ADJECTIVE_PATTERNS = [
         'ый$', // Masculine adjectives
         'ая$', // Feminine adjectives
         'ое$', // Neuter adjectives
-        'ий$', // Masculine possessive adjectives
+        self::SOFT_MASCULINE_ENDING,
         'ые$', // Plural adjectives (nominative)
         'ее$', // Neuter adjectives (soft, e.g. рабочее)
     ];
     
     private const MASCULINE_ENDINGS = [
-        'ий$',
+        self::SOFT_MASCULINE_ENDING,
         'ый$',
+        // Only productive adjective endings: слой and герой are nouns.
+        '(?:[ое]в|[сц]к|[ншгхтдзс])ой$',
     ];
     
     private const FEMININE_ENDINGS = [
         'ая$',
+        'яя$',
     ];
     
     private const NEUTER_ENDINGS = [

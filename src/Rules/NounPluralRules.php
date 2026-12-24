@@ -29,6 +29,7 @@ class NounPluralRules
             'ц' => 'цы',
             // Words ending in 'й' take 'и' instead of 'ы'
             'й' => 'и',
+            'ь' => 'и',
             // Special handling for foreign words ending in 'с'
             'ус' => 'усы',
             'ос' => 'осы',
@@ -36,16 +37,11 @@ class NounPluralRules
             '([бвгджзклмнпрстфхцчшщ])$' => '$1ы',
         ],
         'genitive' => [
-            // Genitive plural endings for masculine nouns
-            'доступ' => 'доступов',
-            'протокол' => 'протоколов',
-            'источник' => 'источников',
-            'элемент' => 'элементов',
-            'объект' => 'объектов',
-            'процесс' => 'процессов',
-            // General rules for genitive plural - avoid double application
-            '([бвгджзйклмнпрстфхцчшщ])(?!ов)$' => '$1ов',
-            'ь$' => 'ей',
+            '([жшчщ])' => '$1ей',
+            'й' => 'ев',
+            'ь' => 'ей',
+            'ц' => 'цев',
+            '([бвгдзклмнпрстфх])' => '$1ов',
         ],
     ];
     
@@ -68,10 +64,12 @@ class NounPluralRules
             'я' => 'и',
         ],
         'genitive' => [
-            // Genitive plural endings for feminine nouns
-            'а' => '',      // Most feminine nouns: страна -> стран
-            'я' => 'ь',     // тетя -> теть, but many exceptions
-            'ь' => 'ей',    // дочь -> дочерей
+            'ия' => 'ий',
+            'ья' => 'ей',
+            '([бвдлмнпрст])ка' => '$1ок',
+            'а' => '',
+            'я' => 'ь',
+            'ь' => 'ей',
         ],
     ];
     
@@ -83,10 +81,10 @@ class NounPluralRules
             'е' => 'я',
         ],
         'genitive' => [
-            // Genitive plural endings for neuter nouns
-            'о' => '',       // окно -> окон
-            'е' => 'ей',     // море -> морей
-            'мя' => 'мён',   // время -> времён
+            'мя' => 'мён',
+            '[иь]е' => 'ий',
+            'е' => 'ей',
+            'о' => '',
         ],
     ];
 }

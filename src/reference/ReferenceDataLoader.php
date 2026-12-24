@@ -25,7 +25,7 @@ class ReferenceDataLoader
             return self::$cache[$relativePath];
         }
         
-        $basePath = __DIR__ . '/../reference/';
+        $basePath = __DIR__ . '/';
         $fullPath = $basePath . $relativePath;
         
         if (!file_exists($fullPath)) {
@@ -72,6 +72,17 @@ class ReferenceDataLoader
         return $data['genitive_conversions'] ?? [];
     }
     
+    /**
+     * @param string $word Lowercase noun.
+     * @return bool
+     * @throws JsonException
+     */
+    public static function isInvariableNoun(string $word): bool
+    {
+        return in_array($word, self::load('nouns/indeclinable_nouns.json5'), true)
+            || in_array($word, self::load('nouns/always_plural_nouns.json5'), true);
+    }
+
     /**
      * Clears the internal cache (useful for testing)
      */
