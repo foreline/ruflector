@@ -10,6 +10,27 @@ use Ruflector\Ruflector;
 
 final class QuantificationTest extends TestCase
 {
+    /** @return void */
+    public function testMalformedUtf8IsReturnedUnchanged(): void
+    {
+        // Arrange
+        $ruflector = new Ruflector();
+        $inputs = ["\xFF", "новый \xD0", "книга\x80 на столе"];
+
+        foreach ( $inputs as $input ) {
+            foreach ( [1, 2, 5, 11, 22] as $number ) {
+                // Act
+                $actual = $ruflector->quantify($number, $input);
+
+                // Assert
+                static::assertSame($input, $actual, sprintf(
+                    'quantify(%d, 0x%s) expected 0x%s, got 0x%s',
+                    $number, bin2hex($input), bin2hex($input), bin2hex($actual)
+                ));
+            }
+        }
+    }
+
     /** @return iterable<string, array{string, string, string}> */
     public static function forms(): iterable
     {

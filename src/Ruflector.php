@@ -53,6 +53,10 @@ class Ruflector
 
         // Keep separators and leave everything after the head noun untouched.
         $parts = preg_split('/(\s+)/u', $nominativeSingular, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ( $parts === false ) {
+            return $nominativeSingular;
+        }
+
         $adjectives = [];
         foreach ( $parts as $index => $word ) {
             if ( !preg_match('/^[а-яё-]+$/iu', $word) || Preposition::isPreposition($word) ) {

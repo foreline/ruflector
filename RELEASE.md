@@ -1,3 +1,7 @@
+## v1.0.4 (2026-12-25)
+
+- Made quantify() return malformed UTF-8 unchanged without emitting a warning or throwing a TypeError.
+
 ## v1.0.3 (2026-12-25)
 
 - Fixed singular agreement for nouns ending in -ии and for indeclinable nouns such as такси and кенгуру.
