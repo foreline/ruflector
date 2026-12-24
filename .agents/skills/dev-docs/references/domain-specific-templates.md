@@ -40,7 +40,7 @@ Words that match the pattern but need different handling:
 
 ## Affected Files
 - `src/Rules/NounPluralRules.php` or similar
-- `src/reference/` JSON files (if exceptions needed)
+- `src/reference/` JSON5 files (if exceptions needed)
 
 ## Testing Plan
 - Standard words following the rule (5+ examples)
@@ -68,7 +68,7 @@ List specific issues with current implementation:
 - [ ] Hardcoded data that should be in reference files
 - [ ] Duplicated patterns across rules
 - [ ] Missing mb_* functions for Cyrillic
-- [ ] Overgrown JSON dictionaries with rule-following words
+- [ ] Overgrown JSON5 dictionaries with rule-following words
 - [ ] Other: [specify]
 
 ## Refactoring Goals

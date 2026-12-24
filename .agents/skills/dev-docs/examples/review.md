@@ -5,35 +5,36 @@
 ```markdown
 ---
 id: "02"
-title: "Load Always-Plural Words from JSON - Review"
+title: "Load Always-Plural Words from JSON5 - Review"
 type: review
 status: approved
 parent_decision: "01"
 depends_on: ["01"]
 impact_level: low
 domain: reference-data
-author: "AI Agent"
+related_code:
+  - "src/Ruflector.php"
 created: "2026-03-26"
 ---
 
-# Load Always-Plural Words from JSON - Review
+# Load Always-Plural Words from JSON5 - Review
 
 **Related:** This is a response to [01. LOAD_ALWAYS_PLURAL_FROM_JSON.md](01.%20LOAD_ALWAYS_PLURAL_FROM_JSON.md)
 
 ## Summary
-Proposal to replace hardcoded `ALWAYS_PLURAL` with JSON loading.
+Proposal to replace hardcoded `ALWAYS_PLURAL` with JSON5 loading.
 Approach is correct and aligns with the project architecture.
 
 ## Feedback
 
 ### Strengths
 - Eliminates data duplication
-- Consistent with approach already used for `always_singular_nouns.json`
+- Consistent with approach already used for `always_singular_nouns.json5`
 - Minimal code changes
 
 ### Concerns
 1. **Performance:** File read on every call could slow things down
-2. **Error handling:** What if JSON file is corrupted or missing?
+2. **Error handling:** What if JSON5 file is corrupted or missing?
 
 ### Questions
 1. Should the result be cached in a static property for repeated calls?

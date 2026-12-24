@@ -16,5 +16,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Migrated all reference data files from JSON to JSON5 format for improved readability and support for comments
-- GitHub Copilot infrastructure: added specialized agents (linguist, reviewer, test-writer), skills for development workflows, and instruction files for domain-specific guidance
+- Added development guidelines and workflows for Russian morphology, code review, testing and documentation
 - Upgraded PHPStan static analysis level from 1 to 2 for stricter type checking

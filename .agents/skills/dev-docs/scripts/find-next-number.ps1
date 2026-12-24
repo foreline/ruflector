@@ -11,7 +11,7 @@
     Returns: 02
 
     .\find-next-number.ps1 -Path .\dev\proposals\caching\
-    Returns: 01 (if directory is empty or doesn't exist)
+    Returns: 00 (if directory is empty or doesn't exist)
 #>
 param(
     [Parameter(Mandatory = $true)]
