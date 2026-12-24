@@ -13,56 +13,44 @@ use ValueError;
 class NounGenderDetector extends GenderDetector
 {
     /**
-     * @param string $word
+     * @param string $word Nominative singular noun.
      * @return Gender
      * @throws \JsonException
+     * @throws ValueError
      */
     public static function detect(string $word): Gender
     {
         self::validateInput($word);
-    
+        $lower = mb_strtolower($word);
+
         // Названия лиц по действию (учитель, пользователь).
-        if ( preg_match('/[аиыя]тель$/iu', $word) ) {
+        if ( preg_match('/[аиыя]тель$/u', $lower) ) {
             return Gender::MASCULINE;
         }
-        if ( preg_match('/[аяь]$/iu', $word) &&
-            in_array(mb_strtolower($word), ReferenceDataLoader::load('nouns/special_masculine_words.json5'), true) ) {
+        if ( preg_match('/[аяь]$/u', $lower) &&
+            in_array($lower, ReferenceDataLoader::load('nouns/special_masculine_words.json5'), true) ) {
             return Gender::MASCULINE;
         }
-    
-        // Remove case endings if present
-        $baseForm = self::getBaseForm($word);        // Check endings in order of priority (specific patterns first)
-    
+
+        // Keep the nominative ending: -мя must be checked before the general -я rule.
         foreach ( Noun::NEUTER_ENDINGS as $ending ) {
-            if ( preg_match("/{$ending}/u", $baseForm) ) {
+            if ( preg_match("/{$ending}/u", $lower) ) {
                 return Gender::NEUTER;
             }
         }
 
         foreach ( Noun::FEMININE_ENDINGS as $ending ) {
-            if ( preg_match("/{$ending}/u", $baseForm) ) {
+            if ( preg_match("/{$ending}/u", $lower) ) {
                 return Gender::FEMININE;
             }
         }
-        
+
         foreach ( Noun::MASCULINE_ENDINGS as $ending ) {
-            if ( preg_match("/{$ending}/u", $baseForm) ) {
+            if ( preg_match("/{$ending}/u", $lower) ) {
                 return Gender::MASCULINE;
             }
         }
-    
+
         throw new ValueError("Unable to determine gender for word: $word");
-    }
-    
-    /**
-     * @param string $word
-     * @return string
-     */
-    private static function getBaseForm(string $word): string
-    {
-        // @fixme
-        return $word;
-        // Remove common case endings
-        return preg_replace('/(а|и|ы|ом|ой|ю)$/', '', $word);
     }
 }

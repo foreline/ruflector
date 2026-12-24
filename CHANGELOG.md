@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-24
+
+### Changed
+- Composer now enforces the PHP `^8.1` runtime requirement.
+- Pluralization reuses cached noun dictionaries.
+
+### Fixed
+- Restored noun singularization and agreement with preceding adjectives.
+- Corrected noun and adjective detection, capitalization and gender detection for uppercase words.
+- Fixed genitive endings in counted expressions and dependent nouns, and preserved indeclinable nouns.
+- Corrected prepositional forms in `ALL_WORDS` and head noun selection after a leading preposition.
+
+## [0.2.0] - 2026-12-24
+
 ### Added
 - `Ruflector::quantify()` selects the noun or phrase form for an integer count, including zero and negative numbers.
 

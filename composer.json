@@ -1,5 +1,6 @@
 {
     "name": "foreline/ruflector",
+    "description": "Inflect Russian nouns, adjectives and phrases for singular, plural and integer counts.",
     "type": "library",
     "license": "MIT",
     "config": {
@@ -23,6 +24,7 @@
         "phpstan/phpstan": "^2.1"
     },
     "require": {
+        "php": "^8.1",
         "ext-mbstring": "*",
         "colinodell/json5": "^3.0"
     },

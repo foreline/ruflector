@@ -61,7 +61,7 @@ class Noun
         $patterns = array_merge(self::MASCULINE_ENDINGS, self::FEMININE_ENDINGS, self::NEUTER_ENDINGS);
         
         foreach ( $patterns as $pattern ) {
-            if ( preg_match("/$pattern/", $word) ) {
+            if ( preg_match("/$pattern/u", $word) ) {
                 return true;
             }
         }

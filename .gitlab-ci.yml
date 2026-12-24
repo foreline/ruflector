@@ -1,4 +1,4 @@
-image: php:8.1
+image: php:8.3
 
 cache:
   paths:
@@ -22,6 +22,7 @@ job-composer:
     - apt-get update -yq && apt-get install -y unzip git libzip-dev
     - docker-php-ext-install zip
     - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer validate --strict
     - composer config cache-files-dir $COMPOSER_CACHE_DIR
     - composer install --prefer-dist --no-progress --no-suggest
   artifacts:
@@ -58,14 +59,25 @@ job-phpstan:
       codequality: "./phpstan-report.json"
   allow_failure: true
 
-# Run PHPUnit tests
+# Test the minimum supported runtime independently of the coverage driver.
+job-test-php81:
+  stage: test
+  image: php:8.1
+  script:
+    - php ./vendor/bin/phpunit --do-not-cache-result --log-junit phpunit-report-81.xml --colors=never
+  artifacts:
+    when: always
+    reports:
+      junit: phpunit-report-81.xml
+
+# Run PHPUnit with coverage on PHP 8.3
 job-test:
   stage: test
   before_script:
     - echo "Running Test Job"
     - pecl install xdebug
     - docker-php-ext-enable xdebug
-    - echo xdebug.mode=coverage > /usr/local/etc/php/conf.d/xdebug.ini
+    - echo 'xdebug.mode=coverage' > /usr/local/etc/php/conf.d/99-xdebug.ini
   script:
     - php ./vendor/bin/phpunit tests --do-not-cache-result --log-junit phpunit-report.xml --coverage-cobertura phpunit-coverage.xml --coverage-text --colors=never
   artifacts:

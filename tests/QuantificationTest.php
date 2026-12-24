@@ -39,6 +39,14 @@ final class QuantificationTest extends TestCase
             'сумка' => ['сумки', 'сумок'],
             'марка' => ['марки', 'марок'],
             'доска' => ['доски', 'досок'],
+            'настройка' => ['настройки', 'настроек'],
+            'линейка' => ['линейки', 'линеек'],
+            'карточка' => ['карточки', 'карточек'],
+            'точка' => ['точки', 'точек'],
+            'кошка' => ['кошки', 'кошек'],
+            'ложка' => ['ложки', 'ложек'],
+            'рука' => ['руки', 'рук'],
+            'новая настройка' => ['новые настройки', 'новых настроек'],
             'кухня' => ['кухни', 'кухонь'],
             'деревня' => ['деревни', 'деревень'],
             'песня' => ['песни', 'песен'],
@@ -121,7 +129,11 @@ final class QuantificationTest extends TestCase
         $ruflector = new Ruflector();
 
         // Act and Assert
-        foreach ( [1 => $input, 2 => $few, 5 => $many] as $number => $expected ) {
+        $forms = [
+            1 => $input, 2 => $few, 5 => $many, 11 => $many, 12 => $many, 13 => $many, 14 => $many,
+            21 => $input, 22 => $few, 25 => $many,
+        ];
+        foreach ( $forms as $number => $expected ) {
             $actual = $ruflector->quantify($number, $input);
             static::assertSame($expected, $actual, sprintf(
                 'quantify(%d, "%s") expected "%s", got "%s"', $number, $input, $expected, $actual
@@ -168,7 +180,10 @@ final class QuantificationTest extends TestCase
     {
         // Arrange
         $ruflector = new Ruflector();
-        $cases = ['элемент' => 'элементов', 'протокол' => 'протоколов', 'город' => 'городов'];
+        $cases = [
+            'элемент' => 'элементов', 'протокол' => 'протоколов', 'город' => 'городов',
+            'Настройка' => 'Настроек', 'КАРТОЧКА' => 'КАРТОЧЕК', 'кошка' => 'кошек',
+        ];
 
         // Act and Assert
         foreach ( $cases as $input => $expected ) {

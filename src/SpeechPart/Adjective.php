@@ -8,8 +8,8 @@ namespace Ruflector\SpeechPart;
  */
 class Adjective
 {
-    // Nouns such as комментарий and сценарий retain their dependent words.
-    private const SOFT_MASCULINE_ENDING = '(?<![ао]р)ий$';
+    // комментарий, критерий, сценарий and санаторий are nouns.
+    private const SOFT_MASCULINE_ENDING = '(?<![аео]р)ий$';
 
     public const ADJECTIVE_PATTERNS = [
         'ый$', // Masculine adjectives
@@ -47,8 +47,11 @@ class Adjective
      */
     public static function isAdjective(string $word): bool
     {
-        // @todo check for special words
-        
+        $word = mb_strtolower($word);
+        if ( in_array($word, ['застой', 'настой', 'отстой', 'простой'], true) ) {
+            return false;
+        }
+
         $patterns = array_merge(
             self::MASCULINE_ENDINGS,
             self::FEMININE_ENDINGS,
@@ -57,11 +60,30 @@ class Adjective
         );
         
         foreach ( $patterns as $pattern ) {
-            if ( preg_match("/$pattern/", $word) ) {
+            if ( preg_match("/$pattern/u", $word) ) {
                 return true;
             }
         }
         
         return false;
+    }
+
+    /**
+     * @param string $word
+     * @param string $nextWord
+     * @return bool
+     */
+    public static function isModifier(string $word, string $nextWord): bool
+    {
+        if ( $nextWord === '' ) {
+            return false;
+        }
+
+        // простой проект (adjective) vs простой сервера (noun + genitive).
+        if ( mb_strtolower($word) === 'простой' ) {
+            return !Preposition::isPreposition($nextWord) && (bool)preg_match('/[бвгджзйклмнпрстфхцчшщь]$/iu', $nextWord);
+        }
+
+        return self::isAdjective($word);
     }
 }

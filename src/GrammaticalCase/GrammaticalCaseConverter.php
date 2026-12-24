@@ -76,7 +76,11 @@ class GrammaticalCaseConverter
     }
 
     /**
-     * Converts genitive singular to genitive plural for common words
+     * Converts genitive singular to genitive plural for common words.
+     *
+     * @param string $word
+     * @return string|null
+     * @throws JsonException
      */
     public static function genitivesSingularToPlural(string $word): ?string
     {
@@ -103,24 +107,61 @@ class GrammaticalCaseConverter
             }
         }
         
-        // General patterns for genitive singular -> genitive plural
-        $ending = mb_substr($lowerWord, -1);
-        
-        if ($ending === 'а') {
-            // Remove 'а' and add 'ов' for masculine nouns
-            $stem = mb_substr($word, 0, -1);
-            return $stem . 'ов';
+        if ( preg_match('/[йжчш]ки$/u', $lowerWord) ) {
+            // Reuse the same vowel insertion rules as quantify() for настройки, карточки, кошки.
+            $noun = mb_substr($lowerWord, 0, -1) . 'а';
+            return self::preserveCase($word, self::nominativeToGenitivePlural($noun, Gender::FEMININE));
         }
-        
-        if ($ending === 'я') {
-            // Remove 'я' and add 'ий' for neuter nouns in -ие
-            $stem = mb_substr($word, 0, -1);
-            return $stem . 'ий';
+
+        $stem = mb_substr($lowerWord, 0, -1);
+        if ( str_ends_with($lowerWord, 'а') ) {
+            return self::preserveCase($word, $stem . 'ов');
         }
-        
+
+        if ( str_ends_with($lowerWord, 'я') ) {
+            // Recover neuter -ие/-ье before handling masculine -ий (сценария, критерия).
+            if ( preg_match('/[иь]$/u', $stem) && !preg_match('/([ао]ри|критери)$/u', $stem) ) {
+                return self::preserveCase($word, self::nominativeToGenitivePlural($stem . 'е', Gender::NEUTER));
+            }
+            if ( preg_match('/[аеёиоуыэюя]$/u', $stem) ) {
+                // герой, сценарий, край: keep the dictionary overrides for -й.
+                return self::preserveCase($word, self::nominativeToGenitivePlural($stem . 'й', Gender::MASCULINE));
+            }
+            // пользователя → пользователей, моря → морей.
+            return self::preserveCase($word, $stem . 'ей');
+        }
+
         return null;
     }
     
+    /**
+     * @param string $word Noun immediately following the preposition.
+     * @param string $preposition
+     * @return string|null Plural form, or null when another case may apply.
+     * @throws JsonException
+     */
+    public static function pluralizeAfterPreposition(string $word, string $preposition): ?string
+    {
+        $patterns = ReferenceDataLoader::getPrepositionalPatterns();
+        if ( !in_array(mb_strtolower($preposition), $patterns['prepositions'], true) ) {
+            return null;
+        }
+
+        $lower = mb_strtolower($word);
+        if ( ReferenceDataLoader::isInvariableNoun($lower) || preg_match('/[ая]х$/u', $lower) ) {
+            return $word;
+        }
+
+        foreach ( $patterns['singular_to_plural'] as $pattern => $replacement ) {
+            $result = preg_replace("/$pattern/u", $replacement, $lower, 1, $count);
+            if ( $count > 0 ) {
+                return self::preserveCase($word, $result);
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Preserves the case pattern from the original word
      */

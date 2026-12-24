@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Ruflector\SpeechPart;
 
+use Ruflector\Reference\ReferenceDataLoader;
 use ValueError;
 
 /**
@@ -15,6 +16,8 @@ class SpeechPartDetector
      *
      * @param string $word
      * @return SpeechPart
+     * @throws \JsonException
+     * @throws ValueError
      */
     public static function detect(string $word): SpeechPart
     {
@@ -52,7 +55,7 @@ class SpeechPartDetector
             return SpeechPart::ADJECTIVE;
         }
         
-        if ( Noun::isNoun($baseForm) ) {
+        if ( Noun::isNoun($baseForm) || ReferenceDataLoader::isInvariableNoun($originalWord) ) {
             return SpeechPart::NOUN;
         }
         
@@ -61,7 +64,7 @@ class SpeechPartDetector
         // Check each part of speech in priority order
         foreach ( $speechPartPatterns as $speechPart => $patterns ) {
             foreach ( $patterns as $pattern ) {
-                if ( preg_match("/$pattern/", $baseForm) ) {
+                if ( preg_match("/$pattern/u", $baseForm) ) {
                     return SpeechPart::from($speechPart);
                 }
             }
@@ -92,7 +95,7 @@ class SpeechPartDetector
     private static function getBaseForm(string $word): string
     {
         // Remove common case endings
-        return preg_replace('/(а|и|ы|ом|ой|ю)$/', '', $word);
+        return preg_replace('/(а|и|ы|ом|ой|ю)$/u', '', $word);
     }
     
     /**
@@ -104,7 +107,7 @@ class SpeechPartDetector
     private static function isCompoundWord(string $word): bool
     {
         // Check for compound word markers
-        return str_contains($word, '-') || preg_match('/[а-я]{2,}[ио]([а-я]+)$/', $word);
+        return str_contains($word, '-') || preg_match('/[а-я]{2,}[ио]([а-я]+)$/u', $word);
     }
     
     /**

@@ -8,6 +8,38 @@ namespace Ruflector\Rules;
  */
 class NounSingularRules
 {
+    // The gender is unknown until the singular noun has been recovered.
+    // Apply the first matching ending, from specific to general.
+    public const FROM_NOMINATIVE_PLURAL = [
+        // Neuter -мя and masculine plurals in -а.
+        '^(бре|вре|вы|зна|и|пла|пле|се|стре|те)мена' => '$1мя',
+        '^(дом|лес|глаз|голос|доктор)а' => '$1',
+        '^яблоки' => 'яблоко',
+        '^(лиц|окн|слов|письм|числ|зеркал|дел)а' => '$1о',
+        '(ств|мест)а' => '$1о',
+        // Avoid reinterpreting feminine singulars like компания and партия.
+        '(?<!комп)([еая]ни|стви|ыти|яти|ити|крыти)я' => '$1е',
+        '^(мор|пол)я' => '$1е',
+
+        // Distinguish -ий nouns from -ия nouns and й from a soft sign.
+        '(ари|критери|атори|итори)и' => '$1й',
+        'ии' => 'ия',
+        'ьи' => 'ья',
+        '([аеёиоуыэюя])и' => '$1й',
+        '(ноч|вещ|помощ|мыш|печ)и' => '$1ь',
+
+        // Masculine -ик, -чик, -щик vs feminine -ка, -га, -ча.
+        '(истик|метрик)и' => '$1а',
+        '(ик|рок|шаг|риск|врач|мяч|ключ|этаж|нож|плащ|карандаш|долг)и' => '$1',
+        '([гкхжчшщ])и' => '$1а',
+        '([бвдзлмнпрстфц])и' => '$1ь',
+
+        // Feminine -а and masculine consonant stems both produce -ы.
+        '(иц|машин|мужчин|женщин|причин|групп|систем|форм|школ|квартир|комнат)ы' => '$1а',
+        '^(зон|карт|ламп|мам|рыб|цен)ы' => '$1а',
+        '([бвдзлмнпрстфц])ы' => '$1',
+    ];
+
     public const MASCULINE = [
         'nominative' => [
             'ки' => 'к',

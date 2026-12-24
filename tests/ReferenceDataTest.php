@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace Tests;
 
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use Ruflector\Ruflector;
 use Ruflector\Reference\ReferenceDataLoader;
 use Ruflector\GrammaticalCase\GrammaticalCaseDetector;
 use Ruflector\GrammaticalCase\GrammaticalCaseConverter;
@@ -18,6 +20,28 @@ class ReferenceDataTest extends TestCase
     {
         // Clear cache after each test
         ReferenceDataLoader::clearCache();
+    }
+
+    /** @return void */
+    public function testPluralizationUsesSharedNounDictionaries(): void
+    {
+        // Arrange
+        ReferenceDataLoader::clearCache();
+        $cache = new ReflectionProperty(ReferenceDataLoader::class, 'cache');
+        $ruflector = new Ruflector();
+
+        // Act
+        $singular = $ruflector->pluralize('Мука');
+        $plural = $ruflector->pluralize('Профессор');
+        $loaded = $cache->getValue();
+
+        // Assert
+        static::assertSame('Мука', $singular);
+        static::assertSame('Профессора', $plural);
+        static::assertArrayHasKey('nouns/always_singular_nouns.json5', $loaded);
+        static::assertArrayHasKey('nouns/special_masculine_plural_forms.json5', $loaded);
+        static::assertSame('ПРОФЕССОРА', $ruflector->pluralize('ПРОФЕССОР'));
+        static::assertSame($loaded, $cache->getValue());
     }
     
     /**
@@ -93,6 +117,18 @@ class ReferenceDataTest extends TestCase
             'доступа' => 'доступов',
             'обращения' => 'обращений',
             'влияния' => 'влияний',
+            'приложения' => 'приложений',
+            'Сообщения' => 'Сообщений',
+            'ПОЛЬЗОВАТЕЛЯ' => 'ПОЛЬЗОВАТЕЛЕЙ',
+            'учителя' => 'учителей',
+            'словаря' => 'словарей',
+            'моря' => 'морей',
+            'героя' => 'героев',
+            'сценария' => 'сценариев',
+            'критерия' => 'критериев',
+            'доверия' => 'доверий',
+            'платья' => 'платьев',
+            'статьи' => 'статей',
             'статуса' => 'статусов'
         ];
         

@@ -62,88 +62,82 @@ class PrepositionHandlingTest extends TestCase
         }
     }
 
-    /**
-     * Test the specific cases mentioned in ISSUES.md
-     * This is the main test for the bug fix
-     */
+    /** @return void */
     public function testIssuesMdPrepositionCases(): void
     {
+        // Arrange
         $ruflector = new Ruflector();
-        
-        $testCases = [
-            // The main issue cases from ISSUES.md
-            'запрос на изменение' => 'запросы на изменение',  // "на" should not become "ны"
-            'Ошибка в системе' => 'Ошибки в системе',        // "в" should not become "вы" 
-            'Птица с крыльями' => 'Птицы с крыльями',         // "с" should not become "сы"
+        $cases = [
+            'запрос на изменение' => 'запросы на изменение',
+            'Ошибка в системе' => 'Ошибки в системе',
+            'Птица с крыльями' => 'Птицы с крыльями',
+            'книга в доме' => 'книги в доме',
         ];
-        
-        foreach ($testCases as $input => $expected) {
+
+        foreach ( $cases as $input => $expected ) {
+            // Act
             $actual = $ruflector->pluralize($input, mode: PluralizationMode::MAIN_WORD_ONLY);
-            
-            // Check that prepositions are preserved
-            $inputWords = explode(' ', $input);
-            $actualWords = explode(' ', $actual);
-            
-            for ($i = 0; $i < count($inputWords); $i++) {
-                if (Preposition::isPreposition($inputWords[$i])) {
-                    static::assertEquals(
-                        $inputWords[$i], 
-                        $actualWords[$i], 
-                        "Preposition '{$inputWords[$i]}' should not be changed in pluralization of '$input'"
-                    );
-                }
-            }
-            
-            // For debugging, let's also test the full expected result
-            $this->addToAssertionCount(1); // We're doing a manual assertion above
+
+            // Assert
+            static::assertSame($expected, $actual, sprintf(
+                'MAIN_WORD_ONLY: "%s" expected "%s", got "%s"', $input, $expected, $actual
+            ));
         }
     }
 
-    /**
-     * Test that ALL_WORDS mode also respects prepositions
-     */
+    /** @return void */
     public function testAllWordsModeRespectsPrepositions(): void
     {
+        // Arrange
         $ruflector = new Ruflector();
-        
-        $testCases = [
-            'запрос на изменение' => ['запросы', 'на', 'изменения'], // "на" should remain unchanged
-            'книга в доме' => ['книги', 'в', 'домах'],                // "в" should remain unchanged  
-            'птица с крыльями' => ['птицы', 'с', 'крыльями'],         // "с" should remain unchanged
+        $cases = [
+            'запрос на изменение' => 'запросы на изменения',
+            'книга в доме' => 'книги в домах',
+            'птица с крыльями' => 'птицы с крыльями',
+            'Ошибка в системе' => 'Ошибки в системах',
+            "КНИГА  В\tДОМЕ" => "КНИГИ  В\tДОМАХ",
+            'книга о море' => 'книги о морях',
+            'зал в музее' => 'залы в музеях',
+            'офис в здании' => 'офисы в зданиях',
+            'книга в кафе' => 'книги в кафе',
+            'книга в домах' => 'книги в домах',
+            'яблоко на снегу' => 'яблоки на снегу',
         ];
-        
-        foreach ($testCases as $input => $expectedWords) {
+
+        foreach ( $cases as $input => $expected ) {
+            // Act
             $actual = $ruflector->pluralize($input, mode: PluralizationMode::ALL_WORDS);
-            $actualWords = explode(' ', $actual);
-            
-            // Check that prepositions are preserved in ALL_WORDS mode
-            $inputWords = explode(' ', $input);
-            for ($i = 0; $i < count($inputWords); $i++) {
-                if (Preposition::isPreposition($inputWords[$i])) {
-                    static::assertEquals(
-                        $inputWords[$i], 
-                        $actualWords[$i], 
-                        "Preposition '{$inputWords[$i]}' should not be changed in ALL_WORDS mode pluralization of '$input'"
-                    );
-                }
-            }
+
+            // Assert
+            static::assertSame($expected, $actual, sprintf(
+                'ALL_WORDS: "%s" expected "%s", got "%s"', $input, $expected, $actual
+            ));
         }
     }
 
-    /**
-     * Test edge cases for preposition handling
-     */
+    /** @return void */
     public function testPrepositionEdgeCases(): void
     {
+        // Arrange
         $ruflector = new Ruflector();
-        
-        // Test with multiple prepositions
-        $result = $ruflector->pluralize('книга на столе в комнате', mode: PluralizationMode::MAIN_WORD_ONLY);
-        static::assertStringContainsString('на', $result, 'First preposition should be preserved');
-        static::assertStringContainsString('в', $result, 'Second preposition should be preserved');
-        
-        // Test with preposition at the beginning (edge case)
-        $result = $ruflector->pluralize('в доме книга', mode: PluralizationMode::MAIN_WORD_ONLY);
-        static::assertStringStartsWith('в', $result, 'Preposition at beginning should be preserved');
+        $cases = [
+            'книга на столе в комнате' => ['книги на столе в комнате', 'книги на столах в комнатах'],
+            'в доме книга' => ['в доме книги', 'в домах книги'],
+            'в доме новая книга' => ['в доме новые книги', 'в домах новые книги'],
+        ];
+
+        foreach ( $cases as $input => [$main, $all] ) {
+            // Act
+            $actualMain = $ruflector->pluralize($input);
+            $actualAll = $ruflector->pluralize($input, mode: PluralizationMode::ALL_WORDS);
+
+            // Assert
+            static::assertSame($main, $actualMain, sprintf(
+                'MAIN_WORD_ONLY: "%s" expected "%s", got "%s"', $input, $main, $actualMain
+            ));
+            static::assertSame($all, $actualAll, sprintf(
+                'ALL_WORDS: "%s" expected "%s", got "%s"', $input, $all, $actualAll
+            ));
+        }
     }
 }
