@@ -57,9 +57,10 @@ class Ruflector
             return $nominativeSingular;
         }
 
+        $governed = Preposition::governedWords($parts);
         $adjectives = [];
         foreach ( $parts as $index => $word ) {
-            if ( !preg_match('/^[а-яё-]+$/iu', $word) || Preposition::isPreposition($word) ) {
+            if ( isset($governed[$index]) || !preg_match('/^[а-яё-]+$/iu', $word) || Preposition::isPreposition($word) ) {
                 continue;
             }
 
@@ -197,7 +198,7 @@ class Ruflector
         }
     
         // Find the main noun in the phrase
-        $mainNounIndex = $this->findMainNoun($words);
+        $mainNounIndex = $this->findMainNoun($words, Preposition::governedWords($words));
     
         if ( $mainNounIndex === null ) {
             throw new ValueError('Could not determine phrase gender: no noun found');
@@ -220,7 +221,8 @@ class Ruflector
         PluralizationMode $mode
     ): string
     {
-        $mainNounIndex = $this->findMainNoun($words);
+        $governed = Preposition::governedWords($words);
+        $mainNounIndex = $this->findMainNoun($words, $governed);
         for ( $index = 0; $index < count($words); $index += 2 ) {
             $word = $words[$index];
             if ( InvariableWordDetector::shouldNotBePluralized($word) ) {
@@ -228,9 +230,14 @@ class Ruflector
             }
 
             try {
-                $afterPreposition = $index >= 2 && Preposition::isPreposition($words[$index - 2]);
-                if ( $mode === PluralizationMode::ALL_WORDS && $afterPreposition ) {
-                    $plural = GrammaticalCaseConverter::pluralizeAfterPreposition($word, $words[$index - 2]);
+                $afterPreposition = isset($governed[$index]);
+                if ( $afterPreposition ) {
+                    if ( $mode === PluralizationMode::MAIN_WORD_ONLY ) {
+                        continue;
+                    }
+                    $plural = $this->pluralizeGovernedWord(
+                        $word, $governed[$index], $words[$index + 2] ?? '', isset($governed[$index + 2])
+                    );
                     if ( $plural !== null ) {
                         $words[$index] = $plural;
                         continue;
@@ -256,19 +263,42 @@ class Ruflector
         return implode('', $words);
     }
 
+    /** @throws JsonException */
+    private function pluralizeGovernedWord(
+        string $word,
+        string $preposition,
+        string $nextWord,
+        bool $isModifier
+    ): ?string
+    {
+        if ( Preposition::governsGenitive($preposition) ) {
+            return $this->pluralizeDependentWordInGenitive($word, $nextWord, false);
+        }
+        if ( $isModifier ) {
+            return $this->pluralizeAdjective($word, GrammaticalCase::PREPOSITIONAL);
+        }
+
+        // Directional в/на can take an inanimate accusative (в музей, на трамвай).
+        if ( in_array($preposition, ['в', 'на'], true) && preg_match('/й$/iu', $word) ) {
+            return $this->pluralizeWord($word);
+        }
+
+        return GrammaticalCaseConverter::pluralizeAfterPreposition($word, $preposition);
+    }
+
     /**
      * Detects the main noun in a compound expression
      *
      * @param string[] $words Alternating words and whitespace.
+     * @param array<int, string> $governed Positions belonging to prepositional phrases.
      * @return int|null
      */
-    private function findMainNoun(array $words): ?int
+    private function findMainNoun(array $words, array $governed): ?int
     {
         // In Russian compound expressions, the main noun is typically the first noun
         // Examples: "протокол доступа" (main: протокол), "источник обращения" (main: источник)
         for ( $i = 0; $i < count($words); $i += 2 ) {
-            // In "в доме книга", доме belongs to the preposition, книга is the head.
-            if ( $i >= 2 && Preposition::isPreposition($words[$i - 2]) ) {
+            if ( isset($governed[$i]) ) {
                 continue;
             }
 
@@ -300,9 +330,15 @@ class Ruflector
         if ( $parts === false ) {
             return $text;
         }
+
+        try {
+            $governed = Preposition::governedWords($parts);
+        } catch ( JsonException ) {
+            return $text;
+        }
         $adjectives = [];
         foreach ( $parts as $index => $word ) {
-            if ( !preg_match('/^[а-яё-]+$/iu', $word) || Preposition::isPreposition($word) ) {
+            if ( isset($governed[$index]) || !preg_match('/^[а-яё-]+$/iu', $word) || Preposition::isPreposition($word) ) {
                 continue;
             }
 
@@ -420,15 +456,15 @@ class Ruflector
     
     private function pluralizeAdjective(string $word, GrammaticalCase $grammaticalCase): string
     {
-        if ( !preg_match('/(ый|ий|ой|ая|яя|ое|ее|ые|ие|ого|его|ей)$/iu', $word, $matches) ) {
+        if ( !preg_match('/(ый|ий|ой|ая|яя|ое|ее|ые|ие|ого|его|ей|ом|ем)$/iu', $word, $matches) ) {
             return $word;
         }
 
         $stem = mb_substr($word, 0, -mb_strlen($matches[1]));
         // Even hard stems take и after velars and sibilants: русские, больших.
-        $soft = preg_match('/(ий|яя|ее|ие|его|ей)$/iu', $word) || preg_match('/[гкхжчшщ]$/iu', $stem);
+        $soft = preg_match('/(ий|яя|ее|ие|его|ей|ем)$/iu', $word) || preg_match('/[гкхжчшщ]$/iu', $stem);
         $ending = $soft ? 'и' : 'ы';
-        $ending .= $grammaticalCase->isGenitive() ? 'х' : 'е';
+        $ending .= $grammaticalCase->isGenitive() || $grammaticalCase->isPrepositional() ? 'х' : 'е';
 
         return $this->preserveCase($word, $stem . $ending);
     }

@@ -153,7 +153,7 @@ class GrammaticalCaseConverter
     }
     
     /**
-     * @param string $word Noun immediately following the preposition.
+     * @param string $word Noun governed by the preposition.
      * @param string $preposition
      * @return string|null Plural form, or null when another case may apply.
      * @throws JsonException

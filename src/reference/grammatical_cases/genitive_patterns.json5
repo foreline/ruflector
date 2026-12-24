@@ -1,5 +1,6 @@
 {
   "genitive_patterns": {
+    "prepositions": ["без", "возле", "вокруг", "для", "до", "из", "около", "от", "ото", "после", "среди", "у"],
     "masculine_neuter_genitive_singular": [
       "доступа",
       "обращения", 

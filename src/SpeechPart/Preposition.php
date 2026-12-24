@@ -5,12 +5,65 @@ namespace Ruflector\SpeechPart;
 
 use Exception;
 use JsonException;
+use Ruflector\Reference\ReferenceDataLoader;
 
 /**
  * Handles Russian preposition detection and related functionality
  */
 class Preposition
 {
+    /**
+     * Map each modifier and noun to its governing preposition, keeping separator indices.
+     *
+     * @param string[] $words Alternating words and whitespace.
+     * @return array<int, string>
+     * @throws JsonException
+     */
+    public static function governedWords(array $words): array
+    {
+        $governed = [];
+        for ( $i = 0; $i < count($words); $i += 2 ) {
+            if ( !self::isPreposition($words[$i]) ) {
+                continue;
+            }
+
+            $preposition = mb_strtolower($words[$i]);
+            $patterns = ReferenceDataLoader::getPrepositionalPatterns();
+            $prepositional = in_array($preposition, $patterns['prepositions'], true);
+            $genitive = self::governsGenitive($preposition);
+            for ( $j = $i + 2; isset($words[$j]) && !self::isPreposition($words[$j]); $j += 2 ) {
+                $governed[$j] = $preposition;
+                if ( !$prepositional && !$genitive ) {
+                    break;
+                }
+
+                // Feminine modifiers have the same endings in both cases.
+                $word = $words[$j];
+                $next = $words[$j + 2] ?? '';
+                if ( preg_match('/(ых|их)$/iu', $word) ||
+                    ($prepositional && preg_match('/^[а-яё-]{2,}(ом|ем)$/iu', $word)) ) {
+                    continue;
+                }
+                if ( !Adjective::isGenitiveModifier($word, $next) ) {
+                    break;
+                }
+            }
+        }
+
+        return $governed;
+    }
+
+    /**
+     * @param string $preposition
+     * @return bool
+     * @throws JsonException
+     */
+    public static function governsGenitive(string $preposition): bool
+    {
+        $patterns = ReferenceDataLoader::getGenitivePatterns();
+        return in_array(mb_strtolower($preposition), $patterns['prepositions'], true);
+    }
+
     /**
      * Patterns for detecting Russian prepositions
      */

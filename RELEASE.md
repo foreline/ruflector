@@ -1,3 +1,8 @@
+## v1.0.5 (2026-12-25)
+
+- Corrected head noun selection and agreement when adjectives follow a preposition.
+- Pluralized modifiers and nouns together in ALL_WORDS while preserving whitespace and capitalization.
+
 ## v1.0.4 (2026-12-25)
 
 - Made quantify() return malformed UTF-8 unchanged without emitting a warning or throwing a TypeError.

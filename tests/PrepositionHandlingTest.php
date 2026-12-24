@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use Ruflector\PluralizationMode;
+use Ruflector\Gender\Gender;
 use Ruflector\Ruflector;
 use Ruflector\SpeechPart\Preposition;
 use Ruflector\SpeechPart\SpeechPartDetector;
@@ -16,6 +17,26 @@ use PHPUnit\Framework\TestCase;
  */
 class PrepositionHandlingTest extends TestCase
 {
+    /** @return void */
+    public function testHeadAfterModifiedPrepositionalPhrase(): void
+    {
+        // Arrange
+        $ruflector = new Ruflector();
+        $input = 'в новом доме новая книга';
+
+        // Act
+        $gender = $ruflector->detectPhraseGender($input);
+        $few = $ruflector->quantify(2, $input);
+        $many = $ruflector->quantify(5, $input);
+        $singular = $ruflector->singularize('в новом доме новые книги');
+
+        // Assert
+        static::assertSame(Gender::FEMININE, $gender);
+        static::assertSame('в новом доме новые книги', $few);
+        static::assertSame('в новом доме новых книг', $many);
+        static::assertSame($input, $singular);
+    }
+
     /**
      * Test that prepositions are correctly identified
      */
@@ -124,6 +145,23 @@ class PrepositionHandlingTest extends TestCase
             'книга на столе в комнате' => ['книги на столе в комнате', 'книги на столах в комнатах'],
             'в доме книга' => ['в доме книги', 'в домах книги'],
             'в доме новая книга' => ['в доме новые книги', 'в домах новые книги'],
+            'в новом доме книга' => ['в новом доме книги', 'в новых домах книги'],
+            'книга в старом доме' => ['книги в старом доме', 'книги в старых домах'],
+            'в новом большом доме новая книга' => [
+                'в новом большом доме новые книги', 'в новых больших домах новые книги',
+            ],
+            'книга в новой школе' => ['книги в новой школе', 'книги в новых школах'],
+            'книга о синем море' => ['книги о синем море', 'книги о синих морях'],
+            'книга о последней версии' => ['книги о последней версии', 'книги о последних версиях'],
+            'стол в новом кафе' => ['столы в новом кафе', 'столы в новых кафе'],
+            'в новых домах книга' => ['в новых домах книги', 'в новых домах книги'],
+            'для нового проекта книга' => ['для нового проекта книги', 'для новых проектов книги'],
+            'для новых проектов книга' => ['для новых проектов книги', 'для новых проектов книги'],
+            'билет в музей города' => ['билеты в музей города', 'билеты в музеи городов'],
+            'книга на старом столе в новой комнате' => [
+                'книги на старом столе в новой комнате', 'книги на старых столах в новых комнатах',
+            ],
+            "КНИГА  В\tНОВОМ ДОМЕ" => ["КНИГИ  В\tНОВОМ ДОМЕ", "КНИГИ  В\tНОВЫХ ДОМАХ"],
         ];
 
         foreach ( $cases as $input => [$main, $all] ) {
