@@ -126,6 +126,9 @@ class GrammaticalCaseConverter
         }
 
         if ( str_ends_with($lowerWord, 'а') ) {
+            if ( preg_match('/' . NounSingularRules::NEUTER_TSA_TO_TSE . '$/u', $lowerWord) ) {
+                return self::preserveCase($word, self::nominativeToGenitivePlural($stem . 'е', Gender::NEUTER));
+            }
             if ( preg_match('/' . NounSingularRules::NEUTER_A_TO_O . '$/u', $lowerWord) ) {
                 return self::preserveCase($word, self::nominativeToGenitivePlural($stem . 'о', Gender::NEUTER));
             }

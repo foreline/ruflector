@@ -79,8 +79,18 @@ class ReferenceDataLoader
      */
     public static function isInvariableNoun(string $word): bool
     {
-        return in_array($word, self::load('nouns/indeclinable_nouns.json5'), true)
+        return self::isIndeclinableNoun($word)
             || in_array($word, self::load('nouns/always_plural_nouns.json5'), true);
+    }
+
+    /**
+     * @param string $word Lowercase noun.
+     * @return bool
+     * @throws JsonException
+     */
+    public static function isIndeclinableNoun(string $word): bool
+    {
+        return in_array($word, self::load('nouns/indeclinable_nouns.json5'), true);
     }
 
     /**

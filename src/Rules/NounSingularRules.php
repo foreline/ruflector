@@ -10,6 +10,7 @@ class NounSingularRules
 {
     // Both nominative plural and genitive singular end in -а for these neuter nouns.
     public const NEUTER_A_TO_O = '(^(?:дерев|лиц|окн|слов|письм|числ|зеркал|дел)|ств|мест)а';
+    public const NEUTER_TSA_TO_TSE = '^(блюд|крыль|окон|полотен|серд|солн)ца';
 
     // The gender is unknown until the singular noun has been recovered.
     // Apply the first matching ending, from specific to general.
@@ -18,13 +19,15 @@ class NounSingularRules
         '^(бре|вре|вы|зна|и|пла|пле|се|стре|те)мена' => '$1мя',
         '^(дом|лес|глаз|голос|доктор)а' => '$1',
         '^яблоки' => 'яблоко',
+        self::NEUTER_TSA_TO_TSE => '$1це',
         self::NEUTER_A_TO_O => '$1о',
         // Avoid reinterpreting feminine singulars like компания and партия.
         '(?<!комп)([еая]ни|стви|ыти|яти|ити|крыти)я' => '$1е',
         '^(мор|пол)я' => '$1е',
 
         // Distinguish -ий nouns from -ия nouns and й from a soft sign.
-        '(ари|критери|атори|итори)и' => '$1й',
+        // Most -ории forms are feminine (аудитория, лаборатория, территория).
+        '(комментари|критери|планетари|репозитори|санатори|сценари)и' => '$1й',
         'ии' => 'ия',
         'ьи' => 'ья',
         '([аеёиоуыэюя])и' => '$1й',

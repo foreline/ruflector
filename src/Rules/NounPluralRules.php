@@ -78,12 +78,14 @@ class NounPluralRules
         'nominative' => [
             'мя' => 'мена',  // Special case for neuter nouns ending in "мя" - must come first
             'ко' => 'ки',    // Special case for neuter nouns ending in "ко" (яблоко -> яблоки)
+            'це' => 'ца',
             'о' => 'а',
             'е' => 'я',
         ],
         'genitive' => [
             'мя' => 'мён',
             '[иь]е' => 'ий',
+            'це' => 'ец',
             'е' => 'ей',
             'о' => '',
         ],

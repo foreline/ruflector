@@ -83,6 +83,25 @@ class RuflectorTest extends TestCase
         }
     }
 
+    /** @return void */
+    public function testNeuterNounsEndingInTse(): void
+    {
+        // Arrange
+        $ruflector = new Ruflector();
+        $cases = [
+            'сердце' => 'сердца',
+            'Солнце' => 'Солнца',
+            'ПОЛОТЕНЦЕ' => 'ПОЛОТЕНЦА',
+            'новое полотенце' => 'новые полотенца',
+            'блюдце' => 'блюдца',
+            'море' => 'моря',
+            'страница' => 'страницы',
+        ];
+
+        // Act and Assert
+        $this->assertNominativePairs($ruflector, $cases);
+    }
+
     // Singular to plural
     private array $s2PAssets = [
         //'Зона хранения' => 'Зоны хранения',
@@ -161,6 +180,10 @@ class RuflectorTest extends TestCase
             'Дом' => Gender::MASCULINE,
             'МУЖЧИНА' => Gender::MASCULINE,
             'ПОЛЬЗОВАТЕЛЬ' => Gender::MASCULINE,
+            'новое такси' => Gender::NEUTER,
+            'новое меню' => Gender::NEUTER,
+            'маленький кенгуру' => Gender::MASCULINE,
+            'чёрный кофе' => Gender::MASCULINE,
         ];
 
         foreach ( $cases as $input => $expected ) {

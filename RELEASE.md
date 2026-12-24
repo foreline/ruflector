@@ -1,3 +1,8 @@
+## v1.0.3 (2026-12-25)
+
+- Fixed singular agreement for nouns ending in -ии and for indeclinable nouns such as такси and кенгуру.
+- Corrected nominative and genitive plurals for neuter nouns ending in -це.
+
 ## v1.0.2 (2026-12-25)
 
 - Corrected first-declension masculine nouns, irregular plurals and counted forms.

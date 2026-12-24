@@ -309,7 +309,9 @@ class Ruflector
             }
 
             try {
-                $noun = $this->singularizeNoun($lower);
+                // Indeclinable heads keep their spelling but their adjectives still agree.
+                $indeclinable = ReferenceDataLoader::isIndeclinableNoun($lower);
+                $noun = $indeclinable ? $lower : $this->singularizeNoun($lower);
                 if ( $noun === null ) {
                     return $text;
                 }
@@ -318,14 +320,16 @@ class Ruflector
                 return $text;
             }
 
-            $parts[$index] = $this->preserveCase($word, $noun);
+            if ( !$indeclinable ) {
+                $parts[$index] = $this->preserveCase($word, $noun);
+            }
             foreach ( $adjectives as $position ) {
                 $parts[$position] = $this->singularizeAdjective($parts[$position], $gender);
             }
 
             // A dependent genitive in -ений/-аний can also be plural (листья растений).
             $dependent = $parts[$index + 2] ?? '';
-            if ( preg_match('/[еа]ний$/iu', $dependent) ) {
+            if ( !$indeclinable && preg_match('/[еа]ний$/iu', $dependent) ) {
                 $parts[$index + 2] = $this->preserveCase($dependent, mb_substr($dependent, 0, -1) . 'я');
             }
             break;
@@ -432,7 +436,7 @@ class Ruflector
      */
     private function singularizeNoun(string $word): ?string
     {
-        if ( ReferenceDataLoader::isInvariableNoun($word) ) {
+        if ( in_array($word, ReferenceDataLoader::load('nouns/always_plural_nouns.json5'), true) ) {
             return null;
         }
 

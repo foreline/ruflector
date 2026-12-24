@@ -27,9 +27,11 @@ class NounGenderDetector extends GenderDetector
         if ( preg_match('/[аиыя]тель$/u', $lower) ) {
             return Gender::MASCULINE;
         }
-        if ( preg_match('/[аяь]$/u', $lower) &&
-            in_array($lower, ReferenceDataLoader::load('nouns/special_masculine_words.json5'), true) ) {
+        if ( in_array($lower, ReferenceDataLoader::load('nouns/special_masculine_words.json5'), true) ) {
             return Gender::MASCULINE;
+        }
+        if ( ReferenceDataLoader::isIndeclinableNoun($lower) ) {
+            return Gender::NEUTER;
         }
 
         // Keep the nominative ending: -мя must be checked before the general -я rule.
