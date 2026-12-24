@@ -107,15 +107,30 @@ class GrammaticalCaseConverter
             }
         }
         
-        if ( preg_match('/[йжчш]ки$/u', $lowerWord) ) {
-            // Reuse the same vowel insertion rules as quantify() for настройки, карточки, кошки.
-            $noun = mb_substr($lowerWord, 0, -1) . 'а';
-            return self::preserveCase($word, self::nominativeToGenitivePlural($noun, Gender::FEMININE));
+        // Recover irregular stems such as ребёнка → ребёнок before guessing from endings.
+        $exceptions = ReferenceDataLoader::load('nouns/quantification_exceptions.json5');
+        $noun = array_search($lowerWord, $exceptions['genitive_singular'], true);
+        if ( $noun !== false && isset($exceptions['genitive_plural'][$noun]) ) {
+            return self::preserveCase($word, $exceptions['genitive_plural'][$noun]);
         }
 
         $stem = mb_substr($lowerWord, 0, -1);
+        if ( preg_match('/[иь]и$/u', $lowerWord) ) {
+            return self::preserveCase($word, self::nominativeToGenitivePlural($stem . 'я', Gender::FEMININE));
+        }
+
+        if ( preg_match('/[гкхжчшщ]и$/u', $lowerWord) ) {
+            // Recover заявка, книга, задача before applying the existing genitive rules.
+            $noun = $stem . 'а';
+            return self::preserveCase($word, self::nominativeToGenitivePlural($noun, Gender::FEMININE));
+        }
+
         if ( str_ends_with($lowerWord, 'а') ) {
-            return self::preserveCase($word, $stem . 'ов');
+            if ( preg_match('/' . NounSingularRules::NEUTER_A_TO_O . '$/u', $lowerWord) ) {
+                return self::preserveCase($word, self::nominativeToGenitivePlural($stem . 'о', Gender::NEUTER));
+            }
+
+            return self::preserveCase($word, self::nominativeToGenitivePlural($stem, Gender::MASCULINE));
         }
 
         if ( str_ends_with($lowerWord, 'я') ) {

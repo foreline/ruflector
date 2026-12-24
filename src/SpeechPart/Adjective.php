@@ -86,4 +86,19 @@ class Adjective
 
         return self::isAdjective($word);
     }
+
+    /**
+     * @param string $word
+     * @param string $nextWord
+     * @return bool
+     */
+    public static function isGenitiveModifier(string $word, string $nextWord): bool
+    {
+        if ( $nextWord === '' || Preposition::isPreposition($nextWord) ) {
+            return false;
+        }
+
+        // Restrict -ей to likely adjective stems (синей, рабочей, хорошей vs врачей, пользователей).
+        return (bool)preg_match('/(?:ого|его|ой|(?:[жшщн]|[ояу]ч)ей)$/iu', $word);
+    }
 }

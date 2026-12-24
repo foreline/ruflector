@@ -15,6 +15,74 @@ use PHPUnit\Framework\TestCase;
  */
 class RuflectorTest extends TestCase
 {
+    /** @return void */
+    public function testFirstDeclensionMasculineNouns(): void
+    {
+        // Arrange
+        $ruflector = new Ruflector();
+        $cases = [
+            'мужчина' => 'мужчины',
+            'Папа' => 'Папы',
+            'дядя' => 'дяди',
+            'ДЕДУШКА' => 'ДЕДУШКИ',
+            'взрослый мужчина' => 'взрослые мужчины',
+            'новая задача' => 'новые задачи',
+            'новое имя' => 'новые имена',
+        ];
+
+        // Act
+        $gender = $ruflector->detectPhraseGender('взрослый мужчина');
+
+        // Assert
+        static::assertSame(Gender::MASCULINE, $gender);
+        $this->assertNominativePairs($ruflector, $cases);
+    }
+
+    /** @return void */
+    public function testIrregularNominativesInBothDirections(): void
+    {
+        // Arrange
+        $ruflector = new Ruflector();
+        $cases = [
+            'брат' => 'братья',
+            'дерево' => 'деревья',
+            'Ребёнок' => 'Дети',
+            'рабочий день' => 'рабочие дни',
+            'друг' => 'друзья',
+            'корень' => 'корни',
+            'ЧЕЛОВЕК' => 'ЛЮДИ',
+            'стул' => 'стулья',
+            'лист бумаги' => 'листы бумаги',
+        ];
+
+        // Act
+        $children = $ruflector->pluralizeWord('ребенок');
+        $leaf = $ruflector->singularize('листья');
+        $friends = $ruflector->pluralizeWord('друг', GrammaticalCase::GENITIVE);
+
+        // Assert
+        static::assertSame('дети', $children);
+        static::assertSame('лист', $leaf);
+        static::assertSame('друзей', $friends);
+        $this->assertNominativePairs($ruflector, $cases);
+    }
+
+    /** @param array<string, string> $cases */
+    private function assertNominativePairs(Ruflector $ruflector, array $cases): void
+    {
+        foreach ( $cases as $input => $expected ) {
+            $actual = $ruflector->pluralize($input);
+            $singular = $ruflector->singularize($expected);
+
+            static::assertSame($expected, $actual, sprintf(
+                'pluralize("%s") expected "%s", got "%s"', $input, $expected, $actual
+            ));
+            static::assertSame($input, $singular, sprintf(
+                'singularize("%s") expected "%s", got "%s"', $expected, $input, $singular
+            ));
+        }
+    }
+
     // Singular to plural
     private array $s2PAssets = [
         //'Зона хранения' => 'Зоны хранения',

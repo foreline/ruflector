@@ -8,6 +8,9 @@ namespace Ruflector\Rules;
  */
 class NounSingularRules
 {
+    // Both nominative plural and genitive singular end in -а for these neuter nouns.
+    public const NEUTER_A_TO_O = '(^(?:дерев|лиц|окн|слов|письм|числ|зеркал|дел)|ств|мест)а';
+
     // The gender is unknown until the singular noun has been recovered.
     // Apply the first matching ending, from specific to general.
     public const FROM_NOMINATIVE_PLURAL = [
@@ -15,8 +18,7 @@ class NounSingularRules
         '^(бре|вре|вы|зна|и|пла|пле|се|стре|те)мена' => '$1мя',
         '^(дом|лес|глаз|голос|доктор)а' => '$1',
         '^яблоки' => 'яблоко',
-        '^(лиц|окн|слов|письм|числ|зеркал|дел)а' => '$1о',
-        '(ств|мест)а' => '$1о',
+        self::NEUTER_A_TO_O => '$1о',
         // Avoid reinterpreting feminine singulars like компания and партия.
         '(?<!комп)([еая]ни|стви|ыти|яти|ити|крыти)я' => '$1е',
         '^(мор|пол)я' => '$1е',
@@ -32,11 +34,12 @@ class NounSingularRules
         '(истик|метрик)и' => '$1а',
         '(ик|рок|шаг|риск|врач|мяч|ключ|этаж|нож|плащ|карандаш|долг)и' => '$1',
         '([гкхжчшщ])и' => '$1а',
+        '^дяди' => 'дядя',
         '([бвдзлмнпрстфц])и' => '$1ь',
 
         // Feminine -а and masculine consonant stems both produce -ы.
         '(иц|машин|мужчин|женщин|причин|групп|систем|форм|школ|квартир|комнат)ы' => '$1а',
-        '^(зон|карт|ламп|мам|рыб|цен)ы' => '$1а',
+        '^(зон|карт|ламп|мам|пап|рыб|цен)ы' => '$1а',
         '([бвдзлмнпрстфц])ы' => '$1',
     ];
 

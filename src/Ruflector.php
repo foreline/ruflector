@@ -224,8 +224,8 @@ class Ruflector
             }
 
             try {
-                if ( $mode === PluralizationMode::ALL_WORDS && $index >= 2 &&
-                    Preposition::isPreposition($words[$index - 2]) ) {
+                $afterPreposition = $index >= 2 && Preposition::isPreposition($words[$index - 2]);
+                if ( $mode === PluralizationMode::ALL_WORDS && $afterPreposition ) {
                     $plural = GrammaticalCaseConverter::pluralizeAfterPreposition($word, $words[$index - 2]);
                     if ( $plural !== null ) {
                         $words[$index] = $plural;
@@ -240,7 +240,7 @@ class Ruflector
                     $words[$index] = $this->pluralizeWord($word, $grammaticalCase);
                 } elseif ( $mode === PluralizationMode::ALL_WORDS ) {
                     $words[$index] = $mainNounIndex !== null && $index > $mainNounIndex
-                        ? $this->pluralizeDependentWordInGenitive($word)
+                        ? $this->pluralizeDependentWordInGenitive($word, $words[$index + 2] ?? '', $afterPreposition)
                         : $this->pluralizeWord($word, $grammaticalCase);
                 }
             } catch ( Exception | ValueError ) {
@@ -376,9 +376,20 @@ class Ruflector
             return GrammaticalCaseConverter::nominativeToGenitivePlural($word, $gender);
         }
 
-        $special = ReferenceDataLoader::load('nouns/special_masculine_plural_forms.json5')[$lowerWord] ?? null;
-        if ( $special !== null ) {
-            return $this->preserveCase($word, $special);
+        if ( $grammaticalCase->isNominative() ) {
+            $special = ReferenceDataLoader::load('nouns/special_masculine_plural_forms.json5')[$lowerWord] ?? null;
+            if ( $special !== null ) {
+                return $this->preserveCase($word, $special);
+            }
+
+            // Both листья and листы singularize to лист. Keep листы as the default.
+            if ( $lowerWord !== 'лист' ) {
+                $irregular = ReferenceDataLoader::load('nouns/irregular_singular_forms.json5');
+                $plural = array_search($lowerWord === 'ребенок' ? 'ребёнок' : $lowerWord, $irregular, true);
+                if ( $plural !== false ) {
+                    return $this->preserveCase($word, $plural);
+                }
+            }
         }
     
         // Handle nouns
@@ -401,13 +412,13 @@ class Ruflector
     
     private function pluralizeAdjective(string $word, GrammaticalCase $grammaticalCase): string
     {
-        if ( !preg_match('/(ый|ий|ой|ая|яя|ое|ее|ые|ие)$/iu', $word) ) {
+        if ( !preg_match('/(ый|ий|ой|ая|яя|ое|ее|ые|ие|ого|его|ей)$/iu', $word, $matches) ) {
             return $word;
         }
 
-        $stem = mb_substr($word, 0, -2);
+        $stem = mb_substr($word, 0, -mb_strlen($matches[1]));
         // Even hard stems take и after velars and sibilants: русские, больших.
-        $soft = preg_match('/(ий|яя|ее|ие)$/iu', $word) || preg_match('/[гкхжчшщ]$/iu', $stem);
+        $soft = preg_match('/(ий|яя|ее|ие|его|ей)$/iu', $word) || preg_match('/[гкхжчшщ]$/iu', $stem);
         $ending = $soft ? 'и' : 'ы';
         $ending .= $grammaticalCase->isGenitive() ? 'х' : 'е';
 
@@ -465,13 +476,30 @@ class Ruflector
      * Pluralizes a dependent word that is likely in genitive case
      *
      * @param string $word
+     * @param string $nextWord
+     * @param bool $afterPreposition
      * @return string
+     * @throws JsonException
      */
-    private function pluralizeDependentWordInGenitive(string $word): string
+    private function pluralizeDependentWordInGenitive(string $word, string $nextWord, bool $afterPreposition): string
     {
         $lowerWord = mb_strtolower($word);
-        
-        if ( ReferenceDataLoader::isInvariableNoun($lowerWord) || $this->isAlreadyGenitivePlural($lowerWord) ) {
+
+        if ( ReferenceDataLoader::isInvariableNoun($lowerWord) ) {
+            return $word;
+        }
+
+        // Known plural nouns (дней, корней) take priority over adjectives in -ней.
+        if ( str_ends_with($lowerWord, 'ней') &&
+            in_array($lowerWord, ReferenceDataLoader::load('nouns/quantification_exceptions.json5')['genitive_plural'], true) ) {
+            return $word;
+        }
+
+        if ( Adjective::isGenitiveModifier($lowerWord, $nextWord) ) {
+            return $this->pluralizeAdjective($word, GrammaticalCase::GENITIVE);
+        }
+
+        if ( $this->isAlreadyGenitivePlural($lowerWord, $afterPreposition) ) {
             return $word;
         }
         
@@ -479,10 +507,6 @@ class Ruflector
         $converted = GrammaticalCaseConverter::genitivesSingularToPlural($lowerWord);
         if ( $converted !== null ) {
             return $this->preserveCase($word, $converted);
-        }
-        
-        if ( str_ends_with($lowerWord, 'ой') && Adjective::isAdjective($lowerWord) ) {
-            return $this->pluralizeAdjective($word, GrammaticalCase::GENITIVE);
         }
         
         // Handle feminine nouns ending in "ы" (genitive singular of "-а" nouns)
@@ -499,13 +523,18 @@ class Ruflector
      * Checks if a word is already in genitive plural form
      *
      * @param string $word
+     * @param bool $afterPreposition
      * @return bool
      */
-    private function isAlreadyGenitivePlural(string $word): bool
+    private function isAlreadyGenitivePlural(string $word, bool $afterPreposition): bool
     {
-        $lastTwo = mb_substr($word, -2);
-        return in_array($lastTwo, ['ов', 'ев', 'ей', 'их', 'ых'], true)
-            || preg_match('/[нт]ий$/u', $word);
+        // A bare consonant can mark a zero genitive plural (набор задач, вид окон).
+        // After a preposition it can instead be accusative (запрос на документ).
+        if ( !$afterPreposition && preg_match('/(?:ий|[бвгджзклмнпрстфхцчшщ])$/u', $word) ) {
+            return true;
+        }
+
+        return (bool)preg_match('/(?:ов|ев|ей|их|ых|[нт]ий)$/u', $word);
     }
     
     /**

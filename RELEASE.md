@@ -1,3 +1,8 @@
+## v1.0.2 (2026-12-25)
+
+- Corrected first-declension masculine nouns, irregular plurals and counted forms.
+- Fixed dependent adjective and noun agreement in ALL_WORDS while retaining existing plural forms.
+
 ## v1.0.1 (2026-12-24)
 
 - Updated nine locked Composer packages, including colinodell/json5 3.1.1, PHPUnit 10.5.67 and PHPStan 2.4.1.

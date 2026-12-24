@@ -8,8 +8,16 @@ namespace Ruflector\Rules;
  */
 class NounPluralRules
 {
+    // Both мужчина and женщина follow the first declension, regardless of gender.
+    private const FIRST_DECLENSION_NOMINATIVE = [
+        '([гкхжчшщ])а' => '$1и',
+        'а' => 'ы',
+        'я' => 'и',
+    ];
+
     public const MASCULINE = [
         'nominative' => [
+            ...self::FIRST_DECLENSION_NOMINATIVE,
             // Special cases for masculine nouns that take 'а' instead of 'ы'
             'дом' => 'дома',
             'лес' => 'леса', 
@@ -51,17 +59,7 @@ class NounPluralRules
             'ень' => 'ени',  // степень -> степени
             'ость' => 'ости', // радость -> радости
             'ь$' => 'и',     // General soft sign rule
-            // После букв г, к, х, ж, ч, ш, щ, ц вместо -ы пишется -и.
-            'га'    => 'ги',
-            'ка'    => 'ки',
-            'ха'    => 'хи',
-            'жа'    => 'жи',
-            'ча'    => 'чи',
-            'ша'    => 'ши',
-            'ща'    => 'щи',
-            'ца'    => 'цы',
-            'а' => 'ы',
-            'я' => 'и',
+            ...self::FIRST_DECLENSION_NOMINATIVE,
         ],
         'genitive' => [
             'ия' => 'ий',
