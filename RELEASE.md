@@ -1,3 +1,7 @@
+## v1.0.1 (2026-12-24)
+
+- Updated nine locked Composer packages, including colinodell/json5 3.1.1, PHPUnit 10.5.67 and PHPStan 2.4.1.
+
 ## v1.0.0 (2026-12-24)
 
 - Fixed singularization, adjective agreement, noun capitalization and case handling in phrases and counted expressions.
